@@ -395,7 +395,7 @@
 // The 3D models, colors and fabrics sit in the same folder as this page: models and finish images beside it,
 // fabrics in tile/, and the small swatch pictures in thumbs/.
 const BASE = new URL('./', location.href).href;
-const ASSET_VERSION = '2026-12-23b';
+const ASSET_VERSION = '2026-12-29a';
 
 // What the frame can be made of. ok: false = we don't service it.
 const MATERIALS = [
@@ -408,9 +408,10 @@ const MATERIALS = [
   { id: 'wicker', name: 'Wicker', ok: false },
   { id: 'unsure', name: "I'm not sure", ok: true },
 ];
-// Kinds of furniture, and the 3D model each one is shown on.
+// Kinds of furniture, and the 3D model each one is shown on. strapFile: a real strap model, shown when the customer picks
+// Strap (its accent straps can take a second color). Types without one show straps simulated on the sling model.
 const TYPES = [
-  { id: 'dining',  name: 'Dining chair',            file: 'K-751.glb' },
+  { id: 'dining',  name: 'Dining chair',            file: 'K-751.glb', strapFile: 'C-51.glb' },
   { id: 'high',    name: 'High back dining chair',  file: 'K-7451.glb' },
   { id: 'swivel',  name: 'Swivel rocker',           file: 'K-761.glb', yaw: 180 },
   { id: 'bar',     name: 'Bar chair',               file: 'K-775.glb' },
@@ -426,13 +427,49 @@ const TYPES = [
 ];
 const ECO_MODEL = 'MT-36SQ.glb';
 
-// STRAP COLORS: PLACEHOLDERS. Replace with the real list, then set STRAPS_ARE_PLACEHOLDERS to false.
-const STRAPS_ARE_PLACEHOLDERS = true;
+// STRAP COLORS: the 41 standard strap colors from the catalog (11-3-26), pages 54-55. hex = the printed swatch.
 const STRAPS = [
-  { id: 's1', label: 'Sample White', hex: '#f2f2ee' }, { id: 's2', label: 'Sample Tan', hex: '#c9b18c' },
-  { id: 's3', label: 'Sample Brown', hex: '#5b4032' }, { id: 's4', label: 'Sample Black', hex: '#1c1c1e' },
-  { id: 's5', label: 'Sample Gray', hex: '#8f9498' },  { id: 's6', label: 'Sample Navy', hex: '#1d3357' },
-  { id: 's7', label: 'Sample Blue', hex: '#3b7fb5' },  { id: 's8', label: 'Sample Green', hex: '#2f5d47' },
+  { id: '221', label: '221 Black', hex: '#121212' },
+  { id: '201', label: '201 White', hex: '#ffffff' },
+  { id: '202', label: '202 Vanilla', hex: '#fdf9d4' },
+  { id: '203', label: '203 Yellow', hex: '#f1dc5d' },
+  { id: '204', label: '204 Citron', hex: '#fbf5ab' },
+  { id: '205', label: '205 Driftwood', hex: '#cfc2a0' },
+  { id: '206', label: '206 Camel', hex: '#bfa78d' },
+  { id: '207', label: '207 Saddle', hex: '#704731' },
+  { id: '208', label: '208 Dark Brown', hex: '#5a3628' },
+  { id: '209', label: '209 Terracotta', hex: '#672d22' },
+  { id: '211', label: '211 Kelly Green', hex: '#016438' },
+  { id: '212', label: '212 Dark Green', hex: '#14453e' },
+  { id: '213', label: '213 Baby Blue', hex: '#97d7f0' },
+  { id: '214', label: '214 Turquoise', hex: '#468898' },
+  { id: '215', label: '215 French Blue', hex: '#7a909e' },
+  { id: '216', label: '216 Royal Blue', hex: '#096eb7' },
+  { id: '217', label: '217 Navy Blue', hex: '#26425c' },
+  { id: '218', label: '218 Orange', hex: '#df6913' },
+  { id: '219', label: '219 Gray', hex: '#a3a3a3' },
+  { id: '220', label: '220 Buttercup', hex: '#edc933' },
+  { id: '224', label: '224 Off White', hex: '#dce2d8' },
+  { id: '225', label: '225 Red', hex: '#aa2021' },
+  { id: '227', label: '227 Jade Green', hex: '#429092' },
+  { id: '229', label: '229 Cappuccino', hex: '#ad9992' },
+  { id: '230', label: '230 Clover', hex: '#81b2ab' },
+  { id: '231', label: '231 Leisure Brown', hex: '#44332b' },
+  { id: '232', label: '232 Adobe', hex: '#6b625b' },
+  { id: '233', label: '233 Nantucket Blue', hex: '#8faabb' },
+  { id: '234', label: '234 Dusty Blue', hex: '#638da5' },
+  { id: '236', label: '236 Burgundy', hex: '#641c20' },
+  { id: '237', label: '237 Putty', hex: '#c7c2ac' },
+  { id: '238', label: '238 Coffee', hex: '#64574b' },
+  { id: '239', label: '239 Mistletoe', hex: '#8b9273' },
+  { id: '242', label: '242 Papaya', hex: '#f5c89e' },
+  { id: '246', label: '246 Holly Green', hex: '#395e5a' },
+  { id: '247', label: '247 Slate Blue', hex: '#576572' },
+  { id: '248', label: '248 Sherwood Green', hex: '#1e5c56' },
+  { id: '249', label: '249 Deep Water Blue', hex: '#016c7c' },
+  { id: '250', label: '250 Charcoal', hex: '#676767' },
+  { id: '251', label: '251 Forest Green', hex: '#314d3f' },
+  { id: '252', label: '252 Dove', hex: '#c8c4bb' },
 ];
 
 const MAX_FILES = 10, MAX_VIDEO_MB = 100, PHOTO_MAX_PX = 1800;
@@ -646,8 +683,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 let uid = 1;
 const newItem = from => ({ uid: uid++, type: '', qty: 1, other: '', mat: from?.mat || '', seat: from?.seat || '', media: [], notes: '',
   seatJob: !!from?.seatJob, refinish: !!from?.refinish, weld: false, unsure: false,
-  frame: from?.frame ?? null, fabric: from?.fabric ?? null, strap: from?.strap ?? null, wood: from?.wood ?? null });
-const state = { items: [newItem()], cur: 0, step: 0, sub: 'frame', woodGroup: 'woodgrain', transport: '', property: 'Residential',
+  frame: from?.frame ?? null, fabric: from?.fabric ?? null, strap: from?.strap ?? null, accent: from?.accent ?? null, wood: from?.wood ?? null });
+const state = { items: [newItem()], cur: 0, step: 0, sub: 'frame', strapPart: 'strap', woodGroup: 'woodgrain', transport: '', property: 'Residential',
   form: { name: '', phone: '', email: '', street: '', city: '', zip: '', notes: '' } };
 const cur = () => state.items[state.cur];
 const typeOf = it => TYPES.find(t => t.id === it.type);
@@ -681,6 +718,7 @@ function jobNames(it) {
   return out;
 }
 const HELP = 'help';
+const hasAccent = it => seatKind(it) === 'strap' && !!typeOf(it)?.strapFile;
 function finishes(it) {
   const j = jobs(it), out = [], none = { name: 'Help me choose', css: '' };
   if (j.refinish) {
@@ -688,7 +726,8 @@ function finishes(it) {
     out.push({ kind: 'Frame', ...(c ? { name: c.label, css: frameCSS(c) } : none) });
   }
   if (j.seat && j.kind === 'sling') { const f = FABRICS.find(x => x.id === it.fabric); out.push({ kind: 'Fabric', ...(f ? { name: f.label, css: `url("${f.thumb}") center / cover` } : none) }); }
-  if (j.seat && j.kind === 'strap') { const s = STRAPS.find(x => x.id === it.strap); out.push({ kind: 'Straps', ...(s ? { name: s.label, css: s.hex } : none) }); }
+  if (j.seat && j.kind === 'strap') { const s = STRAPS.find(x => x.id === it.strap); out.push({ kind: 'Straps', ...(s ? { name: s.label, css: s.hex } : none) });
+    const a = hasAccent(it) && STRAPS.find(x => x.id === it.accent); if (a) out.push({ kind: 'Accent straps', name: a.label, css: a.hex }); }
   if (j.seat && j.kind === 'wood') { const w = WOOD_FINISHES.find(x => x.id === it.wood); out.push({ kind: 'Eco Wood', ...(w ? { name: w.label, css: woodCSS(w) } : none) }); }
   return out;
 }
@@ -811,8 +850,10 @@ function paneFinishes() {
   } else if (j.kind === 'sling') {
     h += help('fabric', it.fabric) + `<div class="fabric-grid">${FABRICS.map(f => `<button class="fabric-swatch ${it.fabric === f.id ? 'selected' : ''}" data-act="pick" data-k="fabric" data-v="${f.id}" aria-pressed="${it.fabric === f.id}"><img src="${f.thumb}" alt="" loading="lazy"><span>${f.label}</span></button>`).join('')}</div>`;
   } else if (j.kind === 'strap') {
-    if (STRAPS_ARE_PLACEHOLDERS) h += `<p class="note" style="margin:0 0 12px"><b>Placeholder colors.</b> The real strap colors go here.</p>`;
-    h += help('strap', it.strap) + `<div class="swatches">${STRAPS.map(s => `<button class="color ${it.strap === s.id ? 'selected' : ''}" data-act="pick" data-k="strap" data-v="${s.id}" aria-pressed="${it.strap === s.id}"><span class="dot" style="background:${s.hex}"></span><span class="name">${s.label}</span></button>`).join('')}</div>`;
+    const acc = hasAccent(it), k = acc ? state.strapPart : 'strap';
+    if (acc) h += `<div class="wood-tabs"><button data-act="part" data-v="strap" class="${k === 'strap' ? 'selected' : ''}">Main straps</button><button data-act="part" data-v="accent" class="${k === 'accent' ? 'selected' : ''}">Accent straps</button></div>`;
+    h += k === 'accent' ? `<button class="btn help-pick ${it.accent ? '' : 'selected'}" data-act="pick" data-k="accent" data-v="" aria-pressed="${!it.accent}">Same as main straps</button>` : help('strap', it.strap);
+    h += `<div class="swatches">${STRAPS.map(s => `<button class="color ${it[k] === s.id ? 'selected' : ''}" data-act="pick" data-k="${k}" data-v="${s.id}" aria-pressed="${it[k] === s.id}"><span class="dot" style="background:${s.hex}"></span><span class="name">${s.label}</span></button>`).join('')}</div>`;
   } else {
     h += help('wood', it.wood) + `<div class="wood-tabs">${WOOD_GROUPS.map(g => `<button data-act="wg" data-v="${g.id}" class="${state.woodGroup === g.id ? 'selected' : ''}">${g.name}</button>`).join('')}</div>
       <div class="swatches">${WOOD_FINISHES.filter(x => x.group === state.woodGroup).map(x => `<button class="wood ${it.wood === x.id ? 'selected' : ''}" data-act="pick" data-k="wood" data-v="${x.id}" aria-pressed="${it.wood === x.id}"><span class="dot" style='background:${woodCSS(x)}'></span><span class="name">${x.label}</span></button>`).join('')}</div>`;
@@ -913,6 +954,7 @@ document.addEventListener('click', e => {
     case 'delmedia': URL.revokeObjectURL(it.media[i].url); it.media.splice(i, 1); break;
     case 'step': goStep(+v); return;
     case 'sub': state.sub = v; render(true); return;
+    case 'part': state.strapPart = v; break;
     case 'wg': state.woodGroup = v; break;
     case 'addref': it.refinish = true; state.sub = 'frame'; render(true); return;
     case 'pick': it[b.dataset.k] = b.dataset.k === 'frame' && v !== HELP ? +v : v; break;
@@ -958,10 +1000,11 @@ function updateStage3D() {
   if (j.any && !j.refinish && j.seat) cap += '. Your frame keeps its own color';
   $('captionText').textContent = cap;
   $('caption').hidden = !stage || !it.type;
-  stage?.show({ file: eco ? (t.eco || ECO_MODEL) : t.file, yaw: eco ? 0 : t.yaw || 0,
+  const real = j.kind === 'strap' && t.strapFile, hexOf = id => STRAPS.find(s => s.id === id)?.hex, main = hexOf(it.strap) || '#cfc2a0';
+  stage?.show({ file: eco ? (t.eco || ECO_MODEL) : real || t.file, yaw: eco || real ? 0 : t.yaw || 0,
     frame: showFrame ? COLORS[it.frame] || COLORS[0] : { hex: '#8d9296' },
     seat: j.kind === 'strap' ? 'strap' : 'sling', fabric: FABRICS.some(f => f.id === it.fabric) ? it.fabric : DEFAULT_FABRIC,
-    strap: (STRAPS.find(s => s.id === it.strap) || STRAPS[1]).hex, wood: WOOD_FINISHES.some(w => w.id === it.wood) ? it.wood : WOOD_DEFAULT });
+    strap: main, accent: hexOf(it.accent) || main, wood: WOOD_FINISHES.some(w => w.id === it.wood) ? it.wood : WOOD_DEFAULT });
 }
 
 async function startStage() {
@@ -1076,12 +1119,16 @@ function fabricUVsToMetres(mesh, scale = 1) {
   g.userData.uvScaled = true;
 }
 
+  // Real strap models: solid vinyl, one color for the main straps and one for the accent straps
+  const vinyl = () => new THREE.MeshPhysicalMaterial({ roughness: 0.7, specularIntensity: 0.35, side: THREE.DoubleSide }), mainMat = vinyl(), accentMat = vinyl();
+
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), texLoader = new THREE.TextureLoader(), models = new Map(), tex = new Map();
   let now = null, want = {}, fabricMeshes = [];
   const load = m => { const k = m.file; if (!models.has(k)) { const p = loader.loadAsync(BASE + m.file + '?v=' + ASSET_VERSION).then(gl => {
       const s = gl.scene; s.updateMatrixWorld(true); const fabs = [];
       s.traverse(o => { if (!o.isMesh) return; o.castShadow = true;
-        if (isInsetMesh(o)) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); fabs.push(o); } else o.material = frameMat; });
+        const nm = (o.name + ' ' + (o.parent?.name || '')).toUpperCase();
+        if (nm.includes('STRAP')) o.material = nm.includes('ACCENT') ? accentMat : mainMat; else if (isInsetMesh(o)) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); fabs.push(o); } else o.material = frameMat; });
       const inner = new THREE.Group(); inner.add(s); inner.rotation.y = THREE.MathUtils.degToRad(m.yaw); const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(holder, true), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
       inner.position.set(-c.x, -b.min.y, -c.z); return { holder, fabs, size }; });
@@ -1110,7 +1157,7 @@ function fabricUVsToMetres(mesh, scale = 1) {
     const prev = want; want = o;
     if (prev.file !== o.file) load(o).then(m => { if (want.file !== o.file) return; const first = !now; if (now) scene.remove(now.holder); now = m; scene.add(m.holder); fabricMeshes = m.fabs; seat(); frameCam(m.size, first); if (first) splashOff(); }).catch(e => { warn(e); splashOff(); });
     const seat = () => fabricMeshes.forEach(f => { f.material = want.seat === 'strap' ? strapMat : fabricMat; });
-    seat(); strapMat.color.set(o.strap).multiplyScalar(0.62);
+    seat(); for (const [m, c] of [[strapMat, o.strap], [mainMat, o.strap], [accentMat, o.accent]]) m.color.set(c).multiplyScalar(0.62);
     if (prev.frame?.label !== o.frame.label || prev.frame?.hex !== o.frame.hex) {
       const set = t => { if (want.frame !== o.frame) return; frameMat.map = t; frameMat.color.set(t ? '#ffffff' : o.frame.hex); frameMat.roughness = o.frame.roughness ?? 0.5; frameMat.envMapIntensity = o.frame.reflect ?? 1; frameMat.needsUpdate = true; };
       if (o.frame.texture) texture(o.frame.texture, t => t.repeat.set(FRAME_TEXTURE_REPEAT, FRAME_TEXTURE_REPEAT)).then(set).catch(warn); else set(null);
