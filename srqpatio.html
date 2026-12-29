@@ -286,6 +286,8 @@
   .svc.on .box { background: var(--grad); border-color: transparent; color: #0a2733; }
   .svc:disabled { cursor: default; }
 
+  .strap-tabs button { padding: 6px 2px; white-space: nowrap; }
+  .opts .btn { padding: 10px; } .btn.selected { border-color: var(--accent); background: var(--accent-soft); } .btn:disabled { opacity: .4; cursor: default; }
   .help-pick { margin: 0 0 12px; width: 100%; }
   .help-pick.selected { border-color: var(--accent); background: var(--accent-soft); }
   .color .dot { width: 46px; height: 46px; }
@@ -341,7 +343,7 @@
     .head-r h1 { font-size: 21px; margin-bottom: 4px; }
     .panel-body { flex: 1; padding: 0 14px 12px; }
     .title { font-size: 25px; margin-top: 3px; }
-    #caption { left: 10px; right: 10px; top: 8px; bottom: auto; }
+    #caption { left: 10px; right: auto; top: 10px; bottom: auto; }
     #caption span { font-size: 11px; padding: 5px 12px; }
     body:not([data-step="2"]) #caption { display: none; }
     #photoCard { top: auto; right: 8px; width: 84px; padding: 4px; border-radius: 12px; top: calc(var(--stage-h, 20dvh) - 96px); }
@@ -395,7 +397,7 @@
 // The 3D models, colors and fabrics sit in the same folder as this page: models and finish images beside it,
 // fabrics in tile/, and the small swatch pictures in thumbs/.
 const BASE = new URL('./', location.href).href;
-const ASSET_VERSION = '2026-12-29a';
+const ASSET_VERSION = '2026-12-29b';
 
 // What the frame can be made of. ok: false = we don't service it.
 const MATERIALS = [
@@ -409,9 +411,9 @@ const MATERIALS = [
   { id: 'unsure', name: "I'm not sure", ok: true },
 ];
 // Kinds of furniture, and the 3D model each one is shown on. strapFile: a real strap model, shown when the customer picks
-// Strap (its accent straps can take a second color). Types without one show straps simulated on the sling model.
+// Strap. accents = how many accent straps it has, each with its own color (parts STRAP_ACCENT_1, _2 ... in the file). Types without one show straps simulated on the sling model.
 const TYPES = [
-  { id: 'dining',  name: 'Dining chair',            file: 'K-751.glb', strapFile: 'C-51.glb' },
+  { id: 'dining',  name: 'Dining chair',            file: 'K-751.glb', strapFile: 'C-51.glb', accents: 4 },
   { id: 'high',    name: 'High back dining chair',  file: 'K-7451.glb' },
   { id: 'swivel',  name: 'Swivel rocker',           file: 'K-761.glb', yaw: 180 },
   { id: 'bar',     name: 'Bar chair',               file: 'K-775.glb' },
@@ -683,8 +685,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 let uid = 1;
 const newItem = from => ({ uid: uid++, type: '', qty: 1, other: '', mat: from?.mat || '', seat: from?.seat || '', media: [], notes: '',
   seatJob: !!from?.seatJob, refinish: !!from?.refinish, weld: false, unsure: false,
-  frame: from?.frame ?? null, fabric: from?.fabric ?? null, strap: from?.strap ?? null, accent: from?.accent ?? null, wood: from?.wood ?? null });
-const state = { items: [newItem()], cur: 0, step: 0, sub: 'frame', strapPart: 'strap', woodGroup: 'woodgrain', transport: '', property: 'Residential',
+  frame: from?.frame ?? null, fabric: from?.fabric ?? null, strap: from?.strap ?? null, accents: { ...from?.accents }, wood: from?.wood ?? null });
+const state = { items: [newItem()], cur: 0, step: 0, sub: 'frame', strapPart: 0, woodGroup: 'woodgrain', transport: '', property: 'Residential',
   form: { name: '', phone: '', email: '', street: '', city: '', zip: '', notes: '' } };
 const cur = () => state.items[state.cur];
 const typeOf = it => TYPES.find(t => t.id === it.type);
@@ -718,7 +720,7 @@ function jobNames(it) {
   return out;
 }
 const HELP = 'help';
-const hasAccent = it => seatKind(it) === 'strap' && !!typeOf(it)?.strapFile;
+const accentCount = it => seatKind(it) === 'strap' && typeOf(it)?.strapFile ? typeOf(it).accents || 0 : 0;   // 1 = top of the back, last = front of the seat
 function finishes(it) {
   const j = jobs(it), out = [], none = { name: 'Help me choose', css: '' };
   if (j.refinish) {
@@ -727,7 +729,9 @@ function finishes(it) {
   }
   if (j.seat && j.kind === 'sling') { const f = FABRICS.find(x => x.id === it.fabric); out.push({ kind: 'Fabric', ...(f ? { name: f.label, css: `url("${f.thumb}") center / cover` } : none) }); }
   if (j.seat && j.kind === 'strap') { const s = STRAPS.find(x => x.id === it.strap); out.push({ kind: 'Straps', ...(s ? { name: s.label, css: s.hex } : none) });
-    const a = hasAccent(it) && STRAPS.find(x => x.id === it.accent); if (a) out.push({ kind: 'Accent straps', name: a.label, css: a.hex }); }
+    const n = accentCount(it), acc = Array.from({ length: n }, (_, i) => STRAPS.find(x => x.id === it.accents[i + 1]));
+    if (n && acc.every(a => a && a === acc[0])) out.push({ kind: `All ${n} accent straps`, name: acc[0].label, css: acc[0].hex });
+    else acc.forEach((a, i) => a && out.push({ kind: `Accent strap ${i + 1}`, name: a.label, css: a.hex })); }
   if (j.seat && j.kind === 'wood') { const w = WOOD_FINISHES.find(x => x.id === it.wood); out.push({ kind: 'Eco Wood', ...(w ? { name: w.label, css: woodCSS(w) } : none) }); }
   return out;
 }
@@ -850,10 +854,10 @@ function paneFinishes() {
   } else if (j.kind === 'sling') {
     h += help('fabric', it.fabric) + `<div class="fabric-grid">${FABRICS.map(f => `<button class="fabric-swatch ${it.fabric === f.id ? 'selected' : ''}" data-act="pick" data-k="fabric" data-v="${f.id}" aria-pressed="${it.fabric === f.id}"><img src="${f.thumb}" alt="" loading="lazy"><span>${f.label}</span></button>`).join('')}</div>`;
   } else if (j.kind === 'strap') {
-    const acc = hasAccent(it), k = acc ? state.strapPart : 'strap';
-    if (acc) h += `<div class="wood-tabs"><button data-act="part" data-v="strap" class="${k === 'strap' ? 'selected' : ''}">Main straps</button><button data-act="part" data-v="accent" class="${k === 'accent' ? 'selected' : ''}">Accent straps</button></div>`;
-    h += k === 'accent' ? `<button class="btn help-pick ${it.accent ? '' : 'selected'}" data-act="pick" data-k="accent" data-v="" aria-pressed="${!it.accent}">Same as main straps</button>` : help('strap', it.strap);
-    h += `<div class="swatches">${STRAPS.map(s => `<button class="color ${it[k] === s.id ? 'selected' : ''}" data-act="pick" data-k="${k}" data-v="${s.id}" aria-pressed="${it[k] === s.id}"><span class="dot" style="background:${s.hex}"></span><span class="name">${s.label}</span></button>`).join('')}</div>`;
+    const n = accentCount(it), part = Math.min(+state.strapPart || 0, n), own = part ? it.accents[part] : it.strap;   // part 0 = main straps
+    if (n) h += `<div class="wood-tabs strap-tabs">${Array.from({ length: n + 1 }, (_, i) => `<button data-act="part" data-v="${i}" class="${part === i ? 'selected' : ''}" aria-pressed="${part === i}" aria-label="${i ? `Accent strap ${i} of ${n}, counting from the top of the back` : 'Main straps'}">${i ? 'Accent ' + i : 'Main'}</button>`).join('')}</div>`;
+    h += part ? `<div class="opts two" style="margin-bottom:12px"><button class="btn ${own ? '' : 'selected'}" data-act="pick" data-k="accent" data-v="" aria-pressed="${!own}">Same as main</button><button class="btn" data-act="allacc" ${own ? '' : 'disabled'}>Use on all ${n}</button></div>` : help('strap', it.strap);
+    h += `<div class="swatches">${STRAPS.map(s => `<button class="color ${own === s.id ? 'selected' : ''}" data-act="pick" data-k="${part ? 'accent' : 'strap'}" data-v="${s.id}" aria-pressed="${own === s.id}"><span class="dot" style="background:${s.hex}"></span><span class="name">${s.label}</span></button>`).join('')}</div>`;
   } else {
     h += help('wood', it.wood) + `<div class="wood-tabs">${WOOD_GROUPS.map(g => `<button data-act="wg" data-v="${g.id}" class="${state.woodGroup === g.id ? 'selected' : ''}">${g.name}</button>`).join('')}</div>
       <div class="swatches">${WOOD_FINISHES.filter(x => x.group === state.woodGroup).map(x => `<button class="wood ${it.wood === x.id ? 'selected' : ''}" data-act="pick" data-k="wood" data-v="${x.id}" aria-pressed="${it.wood === x.id}"><span class="dot" style='background:${woodCSS(x)}'></span><span class="name">${x.label}</span></button>`).join('')}</div>`;
@@ -954,10 +958,11 @@ document.addEventListener('click', e => {
     case 'delmedia': URL.revokeObjectURL(it.media[i].url); it.media.splice(i, 1); break;
     case 'step': goStep(+v); return;
     case 'sub': state.sub = v; render(true); return;
-    case 'part': state.strapPart = v; break;
+    case 'part': state.strapPart = +v; stage?.flash(+v); break;
+    case 'allacc': { const n = accentCount(it), c = it.accents[state.strapPart]; for (let k = 1; k <= n; k++) it.accents[k] = c; toast(`All ${n} accent straps changed`); break; }
     case 'wg': state.woodGroup = v; break;
     case 'addref': it.refinish = true; state.sub = 'frame'; render(true); return;
-    case 'pick': it[b.dataset.k] = b.dataset.k === 'frame' && v !== HELP ? +v : v; break;
+    case 'pick': if (b.dataset.k === 'accent') { it.accents[state.strapPart] = v; break; } it[b.dataset.k] = b.dataset.k === 'frame' && v !== HELP ? +v : v; break;
     case 'trans': state.transport = v; break;
     case 'prop': state.property = v; break;
     case 'closesent': $('sent').hidden = true; return;
@@ -998,13 +1003,13 @@ function updateStage3D() {
   const showFrame = j.refinish || !j.any;
   let cap = eco && !t.table ? 'Example only: colors shown on one of our Eco Wood tables' : 'Example only: your colors on a similar piece';
   if (j.any && !j.refinish && j.seat) cap += '. Your frame keeps its own color';
-  $('captionText').textContent = cap;
+  $('captionText').textContent = innerWidth < 900 ? 'Example only' : cap;
   $('caption').hidden = !stage || !it.type;
   const real = j.kind === 'strap' && t.strapFile, hexOf = id => STRAPS.find(s => s.id === id)?.hex, main = hexOf(it.strap) || '#cfc2a0';
   stage?.show({ file: eco ? (t.eco || ECO_MODEL) : real || t.file, yaw: eco || real ? 0 : t.yaw || 0,
     frame: showFrame ? COLORS[it.frame] || COLORS[0] : { hex: '#8d9296' },
     seat: j.kind === 'strap' ? 'strap' : 'sling', fabric: FABRICS.some(f => f.id === it.fabric) ? it.fabric : DEFAULT_FABRIC,
-    strap: main, accent: hexOf(it.accent) || main, wood: WOOD_FINISHES.some(w => w.id === it.wood) ? it.wood : WOOD_DEFAULT });
+    strap: main, accents: Array.from({ length: accentCount(it) }, (_, i) => hexOf(it.accents[i + 1]) || main), wood: WOOD_FINISHES.some(w => w.id === it.wood) ? it.wood : WOOD_DEFAULT });
 }
 
 async function startStage() {
@@ -1119,8 +1124,9 @@ function fabricUVsToMetres(mesh, scale = 1) {
   g.userData.uvScaled = true;
 }
 
-  // Real strap models: solid vinyl, one color for the main straps and one for the accent straps
-  const vinyl = () => new THREE.MeshPhysicalMaterial({ roughness: 0.7, specularIntensity: 0.35, side: THREE.DoubleSide }), mainMat = vinyl(), accentMat = vinyl();
+  // Real strap models: solid vinyl. strapMats[0] = main straps, [1], [2] ... = each accent strap
+  const vinyl = () => new THREE.MeshPhysicalMaterial({ roughness: 0.7, specularIntensity: 0.35, side: THREE.DoubleSide }), strapMats = Array.from({ length: 9 }, vinyl);
+  let flash = null;   // the strap being edited glows for a moment, so customers can see which one it is
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), texLoader = new THREE.TextureLoader(), models = new Map(), tex = new Map();
   let now = null, want = {}, fabricMeshes = [];
@@ -1128,7 +1134,7 @@ function fabricUVsToMetres(mesh, scale = 1) {
       const s = gl.scene; s.updateMatrixWorld(true); const fabs = [];
       s.traverse(o => { if (!o.isMesh) return; o.castShadow = true;
         const nm = (o.name + ' ' + (o.parent?.name || '')).toUpperCase();
-        if (nm.includes('STRAP')) o.material = nm.includes('ACCENT') ? accentMat : mainMat; else if (isInsetMesh(o)) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); fabs.push(o); } else o.material = frameMat; });
+        if (nm.includes('STRAP')) o.material = strapMats[+(nm.match(/ACCENT_(\d)/)?.[1] || 0)]; else if (isInsetMesh(o)) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); fabs.push(o); } else o.material = frameMat; });
       const inner = new THREE.Group(); inner.add(s); inner.rotation.y = THREE.MathUtils.degToRad(m.yaw); const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(holder, true), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
       inner.position.set(-c.x, -b.min.y, -c.z); return { holder, fabs, size }; });
@@ -1150,14 +1156,16 @@ function fabricUVsToMetres(mesh, scale = 1) {
     camera.updateProjectionMatrix(); if (now) frameCam(now.size);
   }
   new ResizeObserver(resize).observe(box); resize();
-  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(() => { controls.update();
+    if (flash) { const k = (performance.now() - flash.t) / 1600; flash.m.emissive.set(0xff7a2e); flash.m.emissiveIntensity = k < 1 ? 0.9 * Math.sin(2 * Math.PI * k) ** 2 : 0; if (k >= 1) flash = null; }
+    renderer.render(scene, camera); });
 
   const warn = e => console.warn('3D example:', e);
-  return { show(o) {
+  return { flash(i) { if (flash) flash.m.emissiveIntensity = 0; flash = { m: strapMats[i], t: performance.now() }; }, show(o) {
     const prev = want; want = o;
     if (prev.file !== o.file) load(o).then(m => { if (want.file !== o.file) return; const first = !now; if (now) scene.remove(now.holder); now = m; scene.add(m.holder); fabricMeshes = m.fabs; seat(); frameCam(m.size, first); if (first) splashOff(); }).catch(e => { warn(e); splashOff(); });
     const seat = () => fabricMeshes.forEach(f => { f.material = want.seat === 'strap' ? strapMat : fabricMat; });
-    seat(); for (const [m, c] of [[strapMat, o.strap], [mainMat, o.strap], [accentMat, o.accent]]) m.color.set(c).multiplyScalar(0.62);
+    seat(); for (const [m, c] of [[strapMat, o.strap], ...strapMats.map((m, i) => [m, (i && o.accents[i - 1]) || o.strap])]) m.color.set(c).multiplyScalar(0.62);
     if (prev.frame?.label !== o.frame.label || prev.frame?.hex !== o.frame.hex) {
       const set = t => { if (want.frame !== o.frame) return; frameMat.map = t; frameMat.color.set(t ? '#ffffff' : o.frame.hex); frameMat.roughness = o.frame.roughness ?? 0.5; frameMat.envMapIntensity = o.frame.reflect ?? 1; frameMat.needsUpdate = true; };
       if (o.frame.texture) texture(o.frame.texture, t => t.repeat.set(FRAME_TEXTURE_REPEAT, FRAME_TEXTURE_REPEAT)).then(set).catch(warn); else set(null);
