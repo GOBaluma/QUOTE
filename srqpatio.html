@@ -271,6 +271,8 @@
   .drop small { font-weight: 500; font-size: 12px; color: var(--muted); line-height: 1.45; }
   .drop svg { width: 26px; height: 26px; color: var(--accent); }
   .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop.want { border-color: #ff8a80; background: rgba(255, 107, 94, .12); }
+  .chip.need { border-color: rgba(255, 138, 128, .6); background: rgba(255, 107, 94, .16); }
   .drop.tile { aspect-ratio: 1; padding: 4px; font-size: 11.5px; gap: 3px; }
   .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
@@ -720,6 +722,8 @@ function jobNames(it) {
   return out;
 }
 const HELP = 'help';
+// A request can't be sent until every piece has at least one photo (a video alone doesn't count)
+const hasPhoto = it => it.media.some(m => !m.video);
 const accentCount = it => seatKind(it) === 'strap' && typeOf(it)?.strapFile ? typeOf(it).accents || 0 : 0;   // 1 = top of the back, last = front of the seat
 function finishes(it) {
   const j = jobs(it), out = [], none = { name: 'Help me choose', css: '' };
@@ -809,13 +813,14 @@ function paneFurniture() {
   if (it.mat === 'unsure') h += `<p class="note">No problem. Add a clear photo below and we'll identify it for you. A quick test: a magnet doesn't stick to aluminum.</p>`;
   if (it.mat && it.mat !== 'eco' && !t?.table) h += `<p class="section-label">What do you sit on?</p><div class="opts">
     ${opt('seat', 'sling', it.seat === 'sling', 'Sling', 'One fabric panel')}${opt('seat', 'strap', it.seat === 'strap', 'Strap', 'Vinyl strips')}${opt('seat', 'none', it.seat === 'none', 'Neither', 'Cushions or bare frame')}</div>`;
-  h += `<p class="section-label">Photos or video <small>The whole piece, plus a close-up of any damage</small></p>` + mediaHTML(it);
+  h += `<p class="section-label">Photos <small>At least one required. Show the whole piece, plus any damage</small></p>` + mediaHTML(it);
+  if (it.media.length && !hasPhoto(it)) h += `<p class="note">Thanks for the video. Please add at least one photo too.</p>`;
   return h;
 }
 function mediaHTML(it) {
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const input = '<input class="sr" type="file" id="file" accept="image/*,video/*" multiple>';
-  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos or a short video<small>Tap to choose or take one, or drop files here.<br>Up to ${MAX_FILES} files, including one video up to ${MAX_VIDEO_MB} MB.</small>${input}</label>`;
+  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos<small>Tap to choose or take one, or drop files here.<br>Up to ${MAX_FILES} files, and you can include one video up to ${MAX_VIDEO_MB} MB.</small>${input}</label>`;
   return `<div class="media">${it.media.map((m, i) => `<div class="shot">${thumb(m)}${m.video ? '<span class="vid">Video</span>' : ''}<button class="del" data-act="delmedia" data-i="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join('')}
     ${it.media.length < MAX_FILES ? `<label class="drop tile" id="drop">${icon}Add more${input}</label>` : ''}</div>`;
 }
@@ -871,9 +876,9 @@ function paneQuote() {
   let h = `<p class="section-label">Your request</p>` + state.items.map((it, i) => `<div class="job"><header><span class="q">${it.qty}</span><b>${esc(itemName(it))}</b><button class="lnk" data-act="edit" data-i="${i}">Edit</button></header>
     <p>${matOf(it).id === 'unsure' ? 'Material to be identified' : matOf(it).name}${{ sling: ', sling', strap: ', strap' }[jobs(it).kind] || ''} · ${jobNames(it).join(' + ')}</p>
     <div class="fins">${finishes(it).map(x => `<span class="chip">${x.css ? `<span class="sw" style='background:${x.css}'></span>` : ''}${x.kind}: ${x.name}</span>`).join('')}
-    <span class="chip">${it.media.length ? `${it.media.length} photo${it.media.length > 1 ? 's' : ''} or video` : 'No photos'}</span></div></div>`).join('');
-  const bare = state.items.findIndex(it => !it.media.length);
-  if (bare >= 0) h += `<p class="note">Photos help us quote faster and more accurately. <button class="lnk" data-act="edit" data-i="${bare}">Add photos</button></p>`;
+    <span class="chip ${hasPhoto(it) ? '' : 'need'}">${hasPhoto(it) ? [`${it.media.filter(m => !m.video).length} photo${it.media.filter(m => !m.video).length > 1 ? 's' : ''}`, it.media.some(m => m.video) ? '1 video' : ''].filter(Boolean).join(', ') : 'Photo needed'}</span></div></div>`).join('');
+  const bare = state.items.findIndex(it => !hasPhoto(it));
+  if (bare >= 0) h += `<p class="note stop"><b>We need at least one photo of each piece to quote it.</b> <button class="lnk" data-act="photo" data-i="${bare}">Add a photo${state.items.length > 1 ? ` of the ${esc(itemName(state.items[bare]).toLowerCase())}` : ''}</button></p>`;
   h += `<button class="btn" style="width:100%;margin-top:8px" data-act="add">+ Add another piece</button>`;
   h += `<p class="section-label">Getting it to us</p><div class="opts two">${opt('trans', 'drop', state.transport === 'drop', "I'll drop it off", 'and pick it up')}${opt('trans', 'pick', state.transport === 'pick', 'Pickup and delivery', 'Fee based on mileage')}</div>`;
   if (state.transport === 'pick') h += `<div class="form-grid">${inp('street', 'Street address', 'text', 'wide', 'street-address')}${inp('city', 'City', 'text', '', 'address-level2')}${inp('zip', 'ZIP code', 'text', '', 'postal-code')}</div><p class="hint">We'll include the pickup and delivery fee in your quote.</p>`;
@@ -915,7 +920,14 @@ async function addFiles(files) {
 }
 
 /* ==================== Sending (test version: nothing leaves the page) ==================== */
+// Opens a piece at its photo box
+function goPhoto(i, msg) {
+  state.cur = i; state.step = 0; render(true); $('drop').scrollIntoView({ block: 'center' }); $('drop').classList.add('want'); $('file').focus({ preventScroll: true });
+  if (msg) toast(msg);
+}
 function send() {
+  const bare = state.items.findIndex(it => !hasPhoto(it));
+  if (bare >= 0) { goPhoto(bare, state.items.length > 1 ? `Please add a photo of the ${itemName(state.items[bare]).toLowerCase()}` : 'Please add a photo first'); return; }
   const f = state.form, bad = [];
   if (!state.transport) { toast('Choose drop-off or pickup and delivery'); document.querySelector('[data-act="trans"]').scrollIntoView({ block: 'center' }); return; }
   if (!f.name.trim()) bad.push('name');
@@ -950,6 +962,7 @@ document.addEventListener('click', e => {
       const m = missing(it, 0); if (m && state.step !== 3) { toast(m); return; }
       state.items.push(newItem(it)); state.cur = state.items.length - 1; state.step = 0; render(true); toast('Copied your material and colors to the new piece'); return; }
     case 'rm': state.items[i].media.forEach(m => URL.revokeObjectURL(m.url)); state.items.splice(i, 1); if (state.cur >= i && state.cur > 0) state.cur--; render(); return;
+    case 'photo': goPhoto(i); return;
     case 'edit': state.cur = i; state.step = 0; render(true); return;
     case 'qty': it.qty = Math.min(999, Math.max(1, it.qty + +v)); break;
     case 'mat': it.mat = v; break;
