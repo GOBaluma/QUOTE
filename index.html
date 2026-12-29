@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>SRQ Patio Furniture Repair – Repair Request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --ink: #eef4f7;
+    --muted: rgba(238, 244, 247, .62);
+    --faint: rgba(238, 244, 247, .38);
+    --line: rgba(255, 255, 255, .09);
+    --line-strong: rgba(255, 255, 255, .18);
+    --glass: rgba(8, 26, 58, .78);
+    --glass-2: rgba(255, 255, 255, .045);
+    --accent: #3fb3da;
+    --accent-2: #21809f;
+    --accent-soft: rgba(63, 179, 218, .18);
+    --grad: linear-gradient(135deg, #ffffff 0%, #d6e4ea 42%, #8fc0d2 100%);
+    --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  }
+  [hidden] { display: none !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--sans); color: var(--ink); }
+  body { background: #06141a; transition: background .6s ease; }
+  body[data-stage="night"] { background: radial-gradient(120% 90% at 62% 42%, #1d5a70 0%, #0d2a36 45%, #050d11 100%); }
+  body[data-stage="light"] { background: radial-gradient(120% 90% at 62% 42%, #ffffff 0%, #e7eef1 48%, #c4d3da 100%); }
+  #viewer { position: absolute; inset: 0; }
+  #viewer canvas { display: block; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(130% 100% at 60% 45%, transparent 55%, rgba(0, 0, 0, .45) 100%); transition: opacity .6s; }
+  body[data-stage="light"] .vignette { opacity: .25; }
+
+  button { font: inherit; color: inherit; padding: 0; background: none; border: 0; cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  #toast { position: absolute; left: 50%; top: 22px; z-index: 2500; transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+    background: rgba(8, 24, 54, .88); border: 1px solid var(--line-strong); padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; transition: .35s cubic-bezier(.2, .9, .3, 1.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Glass panel ---------- */
+  .glass { background: var(--glass); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+  #panel { position: absolute; top: 20px; left: 20px; z-index: 1000; width: min(500px, calc(100vw - 40px));
+    max-height: calc(100vh - 84px); overflow: hidden; border-radius: 20px; display: flex; flex-direction: column;
+    animation: slideIn .9s cubic-bezier(.2, .9, .25, 1) both .2s; }
+  .eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--accent); }
+  .title { font-family: var(--serif); font-size: 32px; line-height: 1; margin-top: 6px; font-weight: 400; }
+  .title em { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .panel-body { display: flex; flex-direction: column; min-height: 0; padding: 0 20px 18px; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-30px) scale(.98); } to { opacity: 1; transform: none; } }
+
+  #summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; padding: 5px 10px;
+    border-radius: 999px; background: var(--glass-2); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; animation: pop .35s ease both; }
+  .chip .sw { width: 13px; height: 13px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
+  @keyframes pop { from { opacity: 0; transform: scale(.9); } }
+
+  .tabs { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); margin-bottom: 14px; }
+  .tab { position: relative; z-index: 1; flex: 1; padding: 8px 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); border-radius: 10px; transition: color .25s; white-space: nowrap; }
+  .tab i { font-style: normal; font-size: 9.5px; letter-spacing: .08em; color: var(--faint); margin-right: 5px; transition: color .25s; }
+  .tab:hover { color: var(--ink); }
+  .tab.selected { color: #0a2733; }
+  .tab.selected i { color: rgba(10, 39, 51, .55); }
+  .tab-ink { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; background: var(--grad);
+    box-shadow: 0 6px 20px rgba(33, 128, 159, .45); transition: transform .45s cubic-bezier(.2, .9, .25, 1.1), width .45s cubic-bezier(.2, .9, .25, 1.1); }
+  .tab-content { flex: 1; min-height: 120px; overscroll-behavior: contain; max-height: calc(100vh - 290px); overflow: auto; padding: 4px; margin: -4px;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+  [role="tabpanel"] { animation: fadeUp .4s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
+
+  .section-label { font-size: 10.5px; font-weight: 800; color: var(--faint); text-transform: uppercase; letter-spacing: .2em; margin: 6px 0 10px; }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+  .hint b { color: var(--ink); font-weight: 700; }
+
+  /* Layout tab */
+  .layout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .layout-card { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 14px; background: var(--glass-2); transition: .25s; }
+  .layout-card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .07); transform: translateY(-1px); }
+  .layout-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 24px rgba(63, 179, 218, .18); }
+  .layout-card svg { flex: none; width: 46px; height: 46px; color: var(--faint); transition: color .25s; }
+  .layout-card.selected svg { color: var(--accent); }
+  .layout-card span { font-size: 13px; font-weight: 700; }
+  .row { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--glass-2); border: 1px solid var(--line); }
+  .stepper { display: flex; align-items: center; gap: 14px; }
+  .stepper button { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 18px; line-height: 1; transition: .2s; }
+  .stepper button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .stepper button:disabled { opacity: .3; cursor: default; }
+  .stepper output { min-width: 28px; text-align: center; font-family: var(--serif); font-size: 30px; line-height: 1; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 13.5px; margin-top: 12px; cursor: pointer; }
+  .check input { appearance: none; -webkit-appearance: none; width: 38px; height: 22px; border-radius: 999px; margin: 0; background: rgba(255, 255, 255, .14); position: relative; cursor: pointer; transition: .25s; }
+  .check input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .25s; }
+  .check input:checked { background: var(--grad); }
+  .check input:checked::after { transform: translateX(16px); }
+
+  /* Pieces tab */
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 10px; }
+  select { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); padding: 8px 32px 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px;
+    min-width: 210px; max-width: 62%; appearance: none; -webkit-appearance: none; cursor: pointer;
+    background: rgba(0, 0, 0, .3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2a65a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  select option { background: #0c2350; color: #eef4f7; }
+  #seatList .field { margin-bottom: 6px; font-weight: 500; color: var(--muted); }
+
+  /* Finishes */
+  .wood-tabs { display: flex; gap: 2px; padding: 3px; margin: 0 0 12px; border-radius: 12px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); }
+  .wood-tabs button { flex: 1; padding: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); border-radius: 9px; transition: color .25s, background .25s; }
+  .wood-tabs button:hover { color: var(--ink); }
+  .wood-tabs button.selected { color: #0a2733; background: var(--grad); }
+  .wood { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .wood[hidden], .tab[hidden] { display: none; }
+  .wood .dot { width: 48px; height: 48px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); transition: transform .2s, box-shadow .2s; }
+  .wood:hover .dot { transform: scale(1.08); }
+  .wood .name { font-size: 10.5px; text-align: center; color: var(--muted); line-height: 1.25; }
+  .wood.selected .dot { transform: scale(1.06); box-shadow: 0 0 0 2px #081a3a, 0 0 0 4px var(--accent), 0 0 22px rgba(63, 179, 218, .55); }
+  .wood.selected .name { color: var(--ink); font-weight: 700; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px 6px; }
+  .color { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .color .dot { width: 48px; height: 48px; border-radius: 50%; background-size: cover; background-position: center; background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 6px 14px rgba(0, 0, 0, .35); transition: transform .25s, box-shadow .25s; }
+  .color:hover .dot { transform: scale(1.08); }
+  .color .name { font-size: 10.5px; text-align: center; color: var(--muted); line-height: 1.25; }
+  .color.selected .dot { transform: scale(1.06); box-shadow: 0 0 0 2px #081a3a, 0 0 0 4px var(--accent), 0 0 22px rgba(63, 179, 218, .55); }
+  .color.selected .name { color: var(--ink); font-weight: 700; }
+
+  /* Product line switch */
+  .field.line-pick { margin: 0 0 12px; }
+  .field.line-pick select { width: 64%; max-width: none; }
+  .title.long { font-size: 25px; }
+  .model-pick { margin: 0 0 12px; }
+  .model-pick select { width: 64%; max-width: none; }
+  .qty-row { margin: 10px 0 14px; padding: 8px 12px; }
+  .addon-row { margin: 0 0 12px; padding: 9px 14px; cursor: pointer; }
+  .addon-row small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+  .addon-row b { font-size: 13.5px; font-weight: 700; }
+  .addon-row .check { margin: 0; }
+  .top-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+  .top-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--glass-2); transition: .25s; position: relative; padding: 8px 6px 0; }
+  .top-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .top-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(63, 179, 218, .25); }
+  .top-card.selected::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--grad); color: #0a2733; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+  .top-card .pic { width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center; }
+  .top-card .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .top-card .pic i { width: 78%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px dashed var(--line-strong); opacity: .5; animation: pulseDot 1.4s ease-in-out infinite; }
+  .top-card.long .pic i { aspect-ratio: 2 / 1; border-radius: 999px; }
+  @keyframes pulseDot { 50% { opacity: .2; } }
+  .top-card span { display: block; text-align: center; font-size: 11px; padding: 6px 4px 7px; color: var(--muted); }
+  .top-card.selected span { color: var(--ink); font-weight: 700; }
+  .fabric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .fabric-swatch { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--glass-2); transition: .25s; position: relative; }
+  .fabric-swatch:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .fabric-swatch.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(63, 179, 218, .25); }
+  .fabric-swatch.selected::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--grad); color: #0a2733; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .fabric-swatch img { width: 100%; aspect-ratio: 1 / 1; height: auto; display: block; object-fit: cover; }
+  .fabric-swatch span { display: block; text-align: center; font-size: 10.5px; padding: 6px 4px; color: var(--muted); }
+  .fabric-swatch.selected span { color: var(--ink); font-weight: 700; }
+
+  /* Quote tab */
+  .preview { margin: 0 0 14px; position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+    background: radial-gradient(100% 90% at 50% 40%, #244e5e, #0c1c23); aspect-ratio: 16 / 10; }
+  body[data-stage="light"] .preview { background: radial-gradient(100% 90% at 50% 40%, #fff, #d8d5cf); }
+  .preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .preview figcaption { position: absolute; left: 10px; bottom: 10px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+    padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; }
+  .bom { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .bom li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 13px; }
+  .bom li + li { border-top: 1px solid var(--line); }
+  .bom .qty { font-family: var(--serif); font-size: 24px; line-height: 1; min-width: 34px; color: var(--accent); }
+  .bom .nm { flex: 1; font-weight: 600; }
+  .bom .code { font-size: 11px; color: var(--faint); font-weight: 700; letter-spacing: .06em; }
+  .finish-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .finish { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass-2); }
+  .finish .sw { flex: none; width: 34px; height: 34px; border-radius: 10px; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  .finish small { display: block; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); font-weight: 800; }
+  .finish b { font-size: 12.5px; font-weight: 700; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .inp { display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  .inp { min-width: 0; }
+  .inp.wide { grid-column: 1 / -1; }
+  .inp input, .inp textarea { font: inherit; font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink);
+    padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .28); resize: vertical; transition: border-color .2s; width: 100%; min-width: 0; }
+  .inp input::placeholder, .inp textarea::placeholder { color: var(--faint); }
+  .inp input:focus, .inp textarea:focus { border-color: var(--accent); outline: none; }
+  .inp.invalid input { border-color: #ff6b5e; box-shadow: 0 0 0 3px rgba(255, 107, 94, .2); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+    border: 1px solid var(--line-strong); background: var(--glass-2); transition: .25s; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .btn.primary { grid-column: 1 / -1; border: 0; color: #0a2733; background: var(--grad); background-size: 200% 100%; font-size: 14.5px; padding: 14px;
+    box-shadow: 0 12px 30px rgba(33, 128, 159, .35); position: relative; overflow: hidden; }
+  .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 16px 36px rgba(33, 128, 159, .5); }
+  .btn.primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+    transform: translateX(-100%); animation: shine 3.2s ease-in-out infinite; }
+  @keyframes shine { 60%, 100% { transform: translateX(100%); } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+  /* ================= Repair request additions ================= */
+  #panel { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+  .panel-head { padding: 18px 20px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .test-tag { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; padding: 5px 10px; border-radius: 999px; color: #ffd9a0;
+    border: 1px solid rgba(255, 200, 120, .4); background: rgba(255, 180, 80, .1); }
+  .tab-content { max-height: none; min-height: 0; }
+  .tab.done i { color: var(--accent); }
+  .tab { position: relative; }
+  .section-label { margin: 18px 0 8px; color: var(--muted); }
+  .section-label:first-child { margin-top: 2px; }
+  .section-label small { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); margin-left: 6px; }
+
+  /* Pieces in this request */
+  #pieces { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pc { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--glass-2); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .pc button { padding: 6px 12px; min-height: 32px; border-radius: 999px; }
+  .pc .rm { padding: 6px 11px 6px 2px; color: var(--faint); font-size: 15px; line-height: 1; }
+  .pc .rm:hover { color: #ff8a80; }
+  .pc.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .pc.add { border-style: dashed; border-color: var(--line-strong); color: var(--ink); }
+
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opt { padding: 11px 10px; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-2); font-size: 13px; font-weight: 700; text-align: center; transition: .2s; line-height: 1.25; }
+  .opt small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+  .opt:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .07); }
+  .opt.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 20px rgba(63, 179, 218, .16); }
+  .opt.no { color: var(--muted); font-weight: 600; }
+  .opt.no.selected { border-color: #ff8a80; background: rgba(255, 107, 94, .14); color: var(--ink); box-shadow: none; }
+
+  .note { margin: 12px 0 0; padding: 11px 13px; border-radius: 12px; font-size: 12.5px; line-height: 1.5; border: 1px solid rgba(63, 179, 218, .35); background: rgba(63, 179, 218, .1); }
+  .note.stop { border-color: rgba(255, 138, 128, .5); background: rgba(255, 107, 94, .12); }
+  .note .lnk { font-weight: 800; color: #9adcf3; text-decoration: underline; text-underline-offset: 3px; }
+
+  .type-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+  .type-row select { width: 100%; max-width: none; min-width: 0; min-height: 46px; }
+  .type-row .row { margin: 0; padding: 4px 10px; gap: 10px; }
+  .type-row .stepper { gap: 8px; }
+  .txt { width: 100%; font: inherit; font-size: 13.5px; color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .28); resize: vertical; }
+  .txt::placeholder { color: var(--faint); }
+
+  /* Photos */
+  .media { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .shot { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: rgba(0, 0, 0, .3); }
+  .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot .doc { display: grid; place-items: center; height: 100%; padding: 6px; font-size: 10.5px; text-align: center; color: var(--muted); word-break: break-all; }
+  .shot .vid { position: absolute; left: 6px; bottom: 6px; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px; background: rgba(0, 0, 0, .65); }
+  .shot .del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0, 0, 0, .65); font-size: 15px; line-height: 1; }
+  .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; border: 1.5px dashed var(--line-strong); border-radius: 14px; background: var(--glass-2);
+    cursor: pointer; padding: 16px 12px; font-size: 13.5px; font-weight: 700; transition: .2s; }
+  .drop small { font-weight: 500; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .drop svg { width: 26px; height: 26px; color: var(--accent); }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop.tile { aspect-ratio: 1; padding: 4px; font-size: 11.5px; gap: 3px; }
+  .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+  /* Services */
+  .svc { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass-2); transition: .2s; }
+  .svc:hover { border-color: var(--line-strong); }
+  .svc .box { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line-strong); display: grid; place-items: center; font-size: 14px; font-weight: 800; color: transparent; }
+  .svc b { display: block; font-size: 14px; }
+  .svc small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .svc .inc { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 800; color: #9adcf3; padding: 4px 9px; border-radius: 999px; background: rgba(63, 179, 218, .16); }
+  .svc.on { border-color: var(--accent); background: var(--accent-soft); }
+  .svc.on .box { background: var(--grad); border-color: transparent; color: #0a2733; }
+  .svc:disabled { cursor: default; }
+
+  .help-pick { margin: 0 0 12px; width: 100%; }
+  .help-pick.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .color .dot { width: 46px; height: 46px; }
+
+  /* Quote */
+  .job { border: 1px solid var(--line); border-radius: 14px; background: var(--glass-2); padding: 12px 14px; margin-bottom: 8px; }
+  .job header { display: flex; align-items: baseline; gap: 10px; }
+  .job .q { font-family: var(--serif); font-size: 24px; line-height: 1; color: var(--accent); }
+  .job header b { flex: 1; font-size: 14px; }
+  .job .lnk { font-size: 12.5px; font-weight: 700; color: #9adcf3; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0 4px 8px; }
+  .job p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .fins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .fins .chip { animation: none; white-space: normal; }
+  .form-grid + .section-label { margin-top: 18px; }
+  .opts + .form-grid, .note + .form-grid { margin-top: 12px; }
+  .inp { letter-spacing: .02em; text-transform: none; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  .foot { display: flex; gap: 8px; padding-top: 14px; }
+  .foot .btn { min-height: 48px; }
+  .foot #back { flex: none; min-width: 92px; }
+  .foot #next { flex: 1; }
+  .btn.primary::after { animation: none; }
+
+  /* Stage captions */
+  #caption { position: absolute; right: 24px; bottom: 24px; left: 540px; z-index: 5; display: flex; justify-content: center; pointer-events: none; }
+  #caption span { font-size: 12.5px; line-height: 1.4; text-align: center; padding: 8px 16px; border-radius: 18px; background: rgba(8, 24, 54, .72); border: 1px solid var(--line); max-width: 460px; }
+  #photoCard { position: absolute; top: 20px; right: 20px; width: 220px; padding: 8px; border-radius: 16px; z-index: 6; margin: 0; }
+  #photoCard img, #photoCard video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+  #photoCard figcaption { font-size: 12px; font-weight: 700; padding: 8px 4px 2px; }
+
+  /* Sent */
+  #sent { position: fixed; inset: 0; z-index: 4000; overflow: auto; padding: 32px 16px; background: rgba(4, 14, 26, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .sent-in { max-width: 680px; margin: 0 auto; border-radius: 22px; padding: 26px; background: #0b2140; border: 1px solid var(--line-strong); }
+  .sent-in h2 { font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 1.05; margin: 0 0 8px; }
+  .sent-in > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .mail { background: #fff; color: #10232b; border-radius: 14px; padding: 20px; font-size: 13.5px; line-height: 1.55; margin: 0 0 16px; overflow-wrap: anywhere; }
+  .mail h3 { margin: 0 0 4px; font-size: 16px; }
+  .mail h4 { margin: 16px 0 4px; font-size: 14px; padding-top: 12px; border-top: 1px solid #dde5e9; }
+  .mail .k { color: #566870; display: inline-block; min-width: 118px; }
+  .mail .ph { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mail .ph img, .mail .ph video { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; }
+  .sent-in .actions { margin-top: 0; }
+
+  @media (max-width: 899px) {
+    html, body { height: 100%; }
+    #viewer { inset: 0 0 auto 0; height: var(--stage-h, 20dvh); }
+    body[data-step="2"] { --stage-h: 34dvh; }
+    #panel { top: var(--stage-h, 20dvh); left: 0; right: 0; bottom: 0; width: auto; max-height: none; border-radius: 20px 20px 0 0; animation: none; }
+    .panel-head { padding: 14px 16px 10px; }
+    .panel-body { flex: 1; padding: 0 14px 12px; }
+    .title { font-size: 25px; margin-top: 3px; }
+    #caption { left: 10px; right: 10px; top: 8px; bottom: auto; }
+    #caption span { font-size: 11px; padding: 5px 12px; }
+    body:not([data-step="2"]) #caption { display: none; }
+    #photoCard { top: auto; right: 8px; width: 84px; padding: 4px; border-radius: 12px; top: calc(var(--stage-h, 20dvh) - 96px); }
+    #photoCard img, #photoCard video { aspect-ratio: 1; border-radius: 8px; }
+    #photoCard figcaption { display: none; }
+    .inp input, .inp textarea, .txt, select { font-size: 16px; }   /* stops iPhones zooming in on a field */
+    .color .name, .wood .name, .fabric-swatch span { font-size: 11px; }
+  }
+  @media (max-width: 420px) { .media { grid-template-columns: repeat(3, 1fr); } .test-tag { font-size: 9.5px; padding: 4px 8px; } }
+</style>
+</head>
+<body data-stage="night" data-step="0">
+<div id="viewer" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div id="caption"><span id="captionText"></span></div>
+<figure id="photoCard" class="glass" hidden></figure>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main id="panel" class="glass">
+  <div class="panel-head">
+    <div>
+      <div class="eyebrow">SRQ Patio Furniture Repair</div>
+      <h1 class="title" style="margin-bottom:0">Repair <em>Request</em></h1>
+    </div>
+    <span class="test-tag">Test version</span>
+  </div>
+  <div class="panel-body">
+    <div id="pieces"></div>
+    <div class="tabs" role="tablist" aria-label="Repair request steps">
+      <span class="tab-ink" aria-hidden="true"></span>
+      <button class="tab" role="tab" data-step="0"><i>01</i>Furniture</button>
+      <button class="tab" role="tab" data-step="1"><i>02</i>Services</button>
+      <button class="tab" role="tab" data-step="2"><i>03</i>Finishes</button>
+      <button class="tab" role="tab" data-step="3"><i>04</i>Quote</button>
+    </div>
+    <div class="tab-content" id="pane" role="tabpanel"></div>
+    <div class="foot">
+      <button class="btn" id="back">Back</button>
+      <button class="btn primary" id="next">Next</button>
+    </div>
+  </div>
+</main>
+<div id="sent" role="dialog" aria-modal="true" aria-label="Request summary" hidden></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.181.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+/* ==================== SETTINGS: the parts you may want to change ==================== */
+// The 3D models, colors and fabrics sit in the same folder as this page: models and finish images beside it,
+// fabrics in tile/, and the small swatch pictures in thumbs/.
+const BASE = new URL('./', location.href).href;
+const ASSET_VERSION = '2026-12-23b';
+
+// What the frame can be made of. ok: false = we don't service it.
+const MATERIALS = [
+  { id: 'alum',   name: 'Aluminum', ok: true },
+  { id: 'cast',   name: 'Cast aluminum', ok: true },
+  { id: 'eco',    name: 'Eco Wood', ok: true },
+  { id: 'pvc',    name: 'PVC', ok: false },
+  { id: 'iron',   name: 'Wrought iron', ok: false },
+  { id: 'steel',  name: 'Steel', ok: false },
+  { id: 'wicker', name: 'Wicker', ok: false },
+  { id: 'unsure', name: "I'm not sure", ok: true },
+];
+// Kinds of furniture, and the 3D model each one is shown on.
+const TYPES = [
+  { id: 'dining',  name: 'Dining chair',            file: 'K-751.glb' },
+  { id: 'high',    name: 'High back dining chair',  file: 'K-7451.glb' },
+  { id: 'swivel',  name: 'Swivel rocker',           file: 'K-761.glb', yaw: 180 },
+  { id: 'bar',     name: 'Bar chair',               file: 'K-775.glb' },
+  { id: 'balcony', name: 'Balcony chair',           file: 'K-752.glb' },
+  { id: 'chaise',  name: 'Chaise lounge',           file: 'K-716-7.glb' },
+  { id: 'recline', name: 'Recliner',                file: 'K-712.glb' },
+  { id: 'love',    name: 'Loveseat',                file: 'K-762.glb' },
+  { id: 'sofa',    name: 'Sofa',                    file: 'K-782.glb' },
+  { id: 'ottoman', name: 'Ottoman',                 file: 'K-715.glb' },
+  { id: 'table',   name: 'Dining table',            file: 'I-42.glb', table: true },
+  { id: 'side',    name: 'Side or end table',       file: 'I-23.glb', table: true, eco: 'MT-24SQ.glb' },
+  { id: 'other',   name: 'Something else',          file: 'K-751.glb' },
+];
+const ECO_MODEL = 'MT-36SQ.glb';
+
+// STRAP COLORS: PLACEHOLDERS. Replace with the real list, then set STRAPS_ARE_PLACEHOLDERS to false.
+const STRAPS_ARE_PLACEHOLDERS = true;
+const STRAPS = [
+  { id: 's1', label: 'Sample White', hex: '#f2f2ee' }, { id: 's2', label: 'Sample Tan', hex: '#c9b18c' },
+  { id: 's3', label: 'Sample Brown', hex: '#5b4032' }, { id: 's4', label: 'Sample Black', hex: '#1c1c1e' },
+  { id: 's5', label: 'Sample Gray', hex: '#8f9498' },  { id: 's6', label: 'Sample Navy', hex: '#1d3357' },
+  { id: 's7', label: 'Sample Blue', hex: '#3b7fb5' },  { id: 's8', label: 'Sample Green', hex: '#2f5d47' },
+];
+
+const MAX_FILES = 10, MAX_VIDEO_MB = 100, PHOTO_MAX_PX = 1800;
+
+/* ==================== Finishes (same lists as the furniture configurator) ==================== */
+const WOOD_TILE_M = 0.6096;      // one image covers 24" of the top
+const WOOD_ROUGHNESS = 0.8;
+const WOOD_GROUPS = [
+  { id: 'woodgrain', name: 'Woodgrain' },
+  { id: 'standard',  name: 'Standard' },
+  { id: 'brights',   name: 'Brights' },
+];
+const WOOD_FINISHES = [
+  { id: 'PL_SEASHELL', label: 'Seashell', group: 'woodgrain' },
+  { id: 'PL_BIRCHWOOD', label: 'Birchwood', group: 'woodgrain' },
+  { id: 'PL_DRIFTWOOD_GRAY', label: 'Driftwood Gray', group: 'woodgrain' },
+  { id: 'PL_COASTAL_GRAY', label: 'Coastal Gray', group: 'woodgrain' },
+  { id: 'PL_ANTIQUE_MAHOGANY', label: 'Antique Mahogany', group: 'woodgrain' },
+  { id: 'PL_BRAZILIAN_WALNUT', label: 'Brazilian Walnut', group: 'woodgrain' },
+  { id: 'PL_NATURAL_TEAK', label: 'Natural Teak', group: 'woodgrain' },
+  { id: 'PL_WALNUT', label: 'Walnut', group: 'woodgrain' },
+  { id: 'PL_NATURE', label: 'Nature', group: 'woodgrain' },
+  { id: 'PL_WEATHERED_TEAK', label: 'Weathered Teak', group: 'woodgrain' },
+  { id: 'PL_LICORICE', label: 'Licorice', group: 'woodgrain' },
+  { id: 'PL_BRIGHT_WHITE', label: 'Bright White', group: 'standard' },
+  { id: 'PL_IVORY', label: 'Ivory', group: 'standard' },
+  { id: 'PL_LIGHT_GRAY', label: 'Light Gray', group: 'standard' },
+  { id: 'PL_GRAY', label: 'Gray', group: 'standard' },
+  { id: 'PL_WEATHERED_WOOD', label: 'Weathered Wood', group: 'standard' },
+  { id: 'PL_CHERRYWOOD', label: 'Cherrywood', group: 'standard' },
+  { id: 'PL_CEDAR', label: 'Cedar', group: 'standard' },
+  { id: 'PL_BRIGHT_CEDAR', label: 'Bright Cedar', group: 'standard' },
+  { id: 'PL_CARDINAL_RED', label: 'Cardinal Red', group: 'standard' },
+  { id: 'PL_BLACK', label: 'Black', group: 'standard' },
+  { id: 'PL_MILWAUKEE_BROWN', label: 'Milwaukee Brown', group: 'standard' },
+  { id: 'PL_TUDOR_BROWN', label: 'Tudor Brown', group: 'standard' },
+  { id: 'PL_BLUE', label: 'Blue', group: 'standard' },
+  { id: 'PL_PATRIOT_BLUE', label: 'Patriot Blue', group: 'standard' },
+  { id: 'PL_TURF_GREEN', label: 'Turf Green', group: 'standard' },
+  { id: 'PL_PINK', label: 'Pink', group: 'brights' },
+  { id: 'PL_BRIGHT_RED', label: 'Bright Red', group: 'brights' },
+  { id: 'PL_BRIGHT_ORANGE', label: 'Bright Orange', group: 'brights' },
+  { id: 'PL_LEMON_YELLOW', label: 'Lemon Yellow', group: 'brights' },
+  { id: 'PL_TROPICAL_LIME_GREEN', label: 'Tropical Lime Green', group: 'brights' },
+  { id: 'PL_ARUBA_BLUE', label: 'Aruba Blue', group: 'brights' },
+  { id: 'PL_POWDER_BLUE', label: 'Powder Blue', group: 'brights' },
+  { id: 'PL_PURPLE', label: 'Purple', group: 'brights' },
+];
+WOOD_FINISHES.forEach(w => { w.url = BASE + w.id + '.jpg'; w.thumb = BASE + 'thumbs/' + w.id + '.jpg'; });
+const WOOD_DEFAULT = 'PL_DRIFTWOOD_GRAY';
+const woodById = id => WOOD_FINISHES.find(w => w.id === id);
+const woodCSS = w => w ? `url("${w.thumb}") center / cover, url("${w.url}") center / cover, #888` : '#888';
+
+const FABRIC_REAL_SCALE = true, FABRIC_TILE_DIR = 'tile/';
+const FABRIC_TILES = {
+  Straw: { w: 3.42, h: 4.881, mix: 'free' },
+  aquaf: { w: 4.602, h: 5.369, mix: 'stripe' },
+  aquam: { w: 3.564, h: 5.078, mix: 'off' },
+  blkpl: { w: 4.795, h: 4.718, mix: 'off' },
+  burke: { w: 4.432, h: 4.783, mix: 'off' },
+  cane: { w: 3.993, h: 4.772, mix: 'off' },
+  carc: { w: 4.638, h: 5.327, mix: 'free' },
+  ches: { w: 3.095, h: 4.789, mix: 'off' },
+  chplt: { w: 4.205, h: 5.449, mix: 'free' },
+  cpeac: { w: 5.404, h: 4.852, mix: 'stripe' },
+  creel: { w: 4.641, h: 5.634, mix: 'free' },
+  cwicd: { w: 4.948, h: 5.222, mix: 'off' },
+  delrs: { w: 3.413, h: 4.636, mix: 'stripe' },
+  dupo: { w: 4.997, h: 4.869, mix: 'off' },
+  dusap: { w: 4.809, h: 5.344, mix: 'off' },
+  dwood: { w: 3.225, h: 3.717, mix: 'off' },
+  eliz: { w: 4.541, h: 4.858, mix: 'stripe' },
+  fcafe: { w: 3.436, h: 4.984, mix: 'stripe' },
+  fesco: { w: 4.631, h: 4.473, mix: 'off' },
+  fgrpl: { w: 4.764, h: 5.446, mix: 'off' },
+  fsden: { w: 4.615, h: 5.601, mix: 'free' },
+  grey: { w: 4.841, h: 5.339, mix: 'off' },
+  hoff: { w: 4.9, h: 5.36, mix: 'free' },
+  intrl: { w: 4.594, h: 5.272, mix: 'free' },
+  kozoa: { w: 4.917, h: 4.736, mix: 'off' },
+  kozoj: { w: 4.523, h: 5.165, mix: 'free' },
+  lirb: { w: 4.817, h: 5.181, mix: 'off' },
+  madn: { w: 4.708, h: 4.789, mix: 'off' },
+  madtp: { w: 3.539, h: 4.999, mix: 'free' },
+  madts: { w: 3.74, h: 5.03, mix: 'free' },
+  madtu: { w: 3.981, h: 5.122, mix: 'off' },
+  montb: { w: 4.854, h: 5.43, mix: 'off' },
+  natu: { w: 5.004, h: 2.544, mix: 'free' },
+  navpl: { w: 4.899, h: 4.976, mix: 'free' },
+  ogawo: { w: 4.544, h: 5.166, mix: 'free' },
+  plata: { w: 4.737, h: 3.789, mix: 'off' },
+  rawl: { w: 4.568, h: 4.744, mix: 'free' },
+  seab: { w: 3.358, h: 4.813, mix: 'off' },
+  shelb: { w: 4.941, h: 3.351, mix: 'free' },
+  sndpl: { w: 4.717, h: 4.757, mix: 'off' },
+  spast: { w: 4.206, h: 5.073, mix: 'stripe' },
+  strwc: { w: 2.865, h: 4.999, mix: 'free' },
+  tiki: { w: 4.779, h: 3.58, mix: 'free' },
+  vblu: { w: 3.323, h: 5.348, mix: 'off' },
+  veran: { w: 4.463, h: 5.455, mix: 'off' },
+  whot: { w: 4.841, h: 5.254, mix: 'off' },
+  whtpl: { w: 4.816, h: 5.146, mix: 'off' }
+};
+
+
+const FRAME_TEXTURE_REPEAT = 90.7;
+const COLORS = [
+  // roughness (optional): the finish's sheen, 0 = mirror, 1 = flat. Leave it out for the standard powder coat
+  // (FRAME_ROUGHNESS). reflect (optional): how strongly the finish mirrors its surroundings, 1 = standard.
+  // shine (optional): draw a highlight on the swatch.
+  { label: 'Matte Black', hex: '#141414', roughness: 0.95, reflect: 0.25 },   // flat: no sheen
+  { label: 'Gloss Black', hex: '#141414', shine: true },                      // same black, with the standard sheen of every solid colour
+  { label: 'Graphite', hex: '#383838' },
+  { label: 'Oil Rubbed Bronze', hex: '#3b3535' },
+  { label: 'Adobe', hex: '#947a64' },
+  { label: 'White', hex: '#FFFFFF' },
+  { label: 'Ivory',  hex: '#e4e2cb' },
+  { label: 'Vanilla',  hex: '#fcfee4' },
+  { label: 'Yellow',  hex: '#fcf28a' },
+  { label: 'Driftwood',  hex: '#d4ce9c' },
+  { label: 'Camel',  hex: '#fccd9c' },
+  { label: 'Terracotta', hex: '#672d22' },
+  { label: 'Dark Green', hex: '#013220' },
+  { label: 'French Blue', hex: '#a4b4cc' },
+  { label: 'Royal Blue', hex: '#0e5895' },
+  { label: 'Navy Blue', hex: '#0a1d34' },
+  { label: 'Grey', hex: '#a4a6a4' },
+  { label: 'Jade', hex: '#267965' },
+  { label: 'Clover', hex: '#86aa9e' },
+  { label: 'Leisure Brown', hex: '#441214' },
+  { label: 'Putty', hex: '#b5ad9a' },
+  { label: 'Coffee', hex: '#644b4c' },
+  { label: 'Mistletoe', hex: '#899a7c' },
+  { label: 'Papaya', hex: '#fccab4' },
+  { label: 'Holly Green', hex: '#4c5f54' },
+  { label: 'Sherwood Green', hex: '#113804' },
+  { label: 'Deepwater Blue', hex: '#0b5558' },
+  { label: 'Forest Green', hex: '#1d2b2b' },
+  { label: 'Dove', hex: '#c8c4bb' },
+  { label: 'Bengal Silver', hex: '#939393' },
+  { label: 'Textured Silver', hex: '#a4a4a4' },
+  { label: 'Anthracite', texture: BASE + 'ANTHRACITE.jpg', textureThumb: 'ANTHRACITE.jpg'},
+  { label: 'Bronze Age', texture: BASE + 'BRONZE_AGE3.jpg', textureThumb: 'BRONZE_AGE3.jpg'},
+  { label: 'Granite', texture: BASE + 'GRANITE.jpg', textureThumb: 'GRANITE.jpg'},
+  { label: 'Luna', texture: BASE + 'LUNA.jpg', textureThumb: 'LUNA.jpg'},
+  { label: 'Sahara', texture: BASE + 'SAHARA.jpg', textureThumb: 'SAHARA.jpg'},
+  { label: 'Silver Bronze Hammertone', texture: BASE + 'SLVBRZHAMMERTONE.jpg', textureThumb: 'SLVBRZHAMMERTONE.jpg'},
+  { label: 'Sonora', texture: BASE + 'SONORA.jpg', textureThumb: 'SONORA.jpg'},
+  { label: 'Speckled Pearl', texture: BASE + 'SPECKLED PEARL.jpg', textureThumb: 'SPECKLED PEARL.jpg'},
+  { label: 'Textured Pewter', texture: BASE + 'TEXTURED PEWTER.jpg', textureThumb: 'TEXTURED PEWTER.jpg'},
+];
+
+const DEFAULT_FABRIC = 'madtp';   // FS-097 Madras Tweed Putty
+const FABRICS = [
+  { id: 'aquaf' , label: 'FS-048 Aquafino', file: 'FS-048_AQUAFINO.jpg' },
+  { id: 'aquam' , label: 'FM-312 Aquamarine', file: 'FM-312_AQUAMARINE.jpg' },
+  { id: 'blkpl' , label: 'FS-072 Black Plus', file: 'FS-072_BLACK_PLUS.jpg' },
+  { id: 'burke' , label: 'FP-166 Burke Rivera', file: 'FP-166_BURKE_RIVERA.jpg' },
+  { id: 'cane'  , label: 'FP-011 Cane Wicker Aluminum', file: 'FP-011_CANE_WICKER_ALUMINUM.jpg' },
+  { id: 'cwicd' , label: 'FP-001 Cane Wicker Desert', file: 'FP-001_CANE_WICKER_DESERT.jpg' },
+  { id: 'carc'  , label: 'FP-095 Caribbean Cane', file: 'FP-095_CARIBBEAN_CANE.jpg' },
+  { id: 'chplt' , label: 'FP-088 Charm Platinum', file: 'FP-088_CHARM_PLATINUM.jpg' },
+  { id: 'ches'  , label: 'FT-111 Chesterfield', file: 'FT-111_CHESTERFIELD.jpg' },
+  { id: 'cpeac' , label: 'FS-098 Coastline Peacock', file: 'FS-098_COASTLINE_PEACOCK.jpg' },
+  { id: 'creel' , label: 'FP-120 Creel Birch', file: 'FP-120_CREEL_BIRCH.jpg' },
+  { id: 'delrs' , label: 'FS-006 Delray Stripe Poolside', file: 'FS-006_DELRAY_STRIPE_POOLSIDE.jpg' },
+  { id: 'dwood' , label: 'FT-143 Driftwood', file: 'FT-143_DRIFTWOOD.jpg' },
+  { id: 'dupo'  , label: 'FS-007 Dupioni Poolside', file: 'FS-007_DUPIONI_POOLSIDE.jpg' },
+  { id: 'dusap' , label: 'FS-021 Dupioni Sapphire', file: 'FS-021_DUPIONI_SAPPHIRE.jpg' },
+  { id: 'eliz'  , label: 'FS-016 Elizabeth', file: 'FS-016_ELIZABETH.jpg' },
+  { id: 'fcafe' , label: 'FS-005 Forest Café', file: 'FS-005_FOREST_CAFE.jpg' },
+  { id: 'fgrpl' , label: 'FS-251 Forest Green Plus', file: 'FS-251_FOREST_GREEN_PLUS.jpg' },
+  { id: 'fsden' , label: 'FP-082 Free Spirit Denim', file: 'FP-082_FREE_SPIRIT_DENIM.jpg' },
+  { id: 'fesco' , label: 'FT-110 Fresco', file: 'FT-110_FRESCO.jpg' },
+  { id: 'grey'  , label: 'FX-419 Grey', file: 'FX-419_GREY.jpg' },
+  { id: 'hoff'  , label: 'FT-131 Huffman', file: 'FT-131_HUFFMAN.jpg' },
+  { id: 'intrl' , label: '260 Interlock Linen', file: '260_INTERLOCK_LINEN.jpg' },
+  { id: 'kozoa' , label: 'FP-092 Kozo Abalone', file: 'FP-092_KOZO_ABALONE.jpg' },
+  { id: 'kozoj' , label: 'FP-093 Kozo Jewel', file: 'FP-093_KOZO_JEWEL.jpg' },
+  { id: 'lirb'  , label: 'FS-092 Lir Breeze', file: 'FS-092_LIR_BREEZE.jpg' },
+  { id: 'madn'  , label: 'FP-017 Madera Natural', file: 'FP-017_MADERA_NATURAL.jpg' },
+  { id: 'madtu' , label: 'FP-016 Madera Turquesa', file: 'FP-016_MADERA_TURQUESA.jpg' },
+  { id: 'madtp' , label: 'FS-097 Madras Tweed Putty', file: 'FS-097_MADRAS_TWEED_PUTTY.jpg' },
+  { id: 'madts' , label: 'FP-064 Madras Tweed Surf', file: 'FP-064_MADRAS_TWEED_SURF.jpg' },
+  { id: 'montb' , label: 'FP-091 Montego Brown', file: 'FP-091_MONTEGO_BROWN.jpg' },
+  { id: 'natu'  , label: 'FT-132 Natura', file: 'FT-132_NATURA.jpg' },
+  { id: 'navpl' , label: 'FS-089 Navy Plus', file: 'FS-089_NAVY_PLUS.jpg' },
+  { id: 'ogawo' , label: 'FP-030 Oga White Oyster', file: 'FP-030_OGA_WHITE_OYSTER.jpg' },
+  { id: 'plata' , label: 'FP-019 Plata', file: 'FP-019_PLATA.jpg' },
+  { id: 'rawl'  , label: 'FT-129 Raw Linen', file: 'FT-129_RAW_LINEN.jpg' },
+  { id: 'sndpl' , label: 'FS-090 Sand Plus', file: 'FS-090_SAND_PLUS.jpg' },
+  { id: 'seab'  , label: 'FT-105 Sea Breeze', file: 'FT-105_SEA_BREEZE.jpg' },
+  { id: 'shelb' , label: 'FP-105 Shelby Cadet Blue', file: 'FP-105_SHELBY_CADET_BLUE.jpg' },
+  { id: 'spast' , label: 'FS-075 Spa Stripe', file: 'FS-075_SPA_STRIPE.jpg' },
+  { id: 'Straw' , label: 'FP-044 Straw Mat Blue', file: 'FP-044_STRAW_MAT_BLUE.jpg' },
+  { id: 'strwc' , label: 'FP-014 Straw Mat Cognac', file: 'FP-014_STRAW_MAT_COGNAC.jpg' },
+  { id: 'tiki'  , label: 'FP-087 Tiki Glow', file: 'FP-087_TIKI_GLOW.jpg' },
+  { id: 'vblu'  , label: 'FP-066 Valencia Blue', file: 'FP-066_VALENCIA_BLUE.jpg' },
+  { id: 'veran' , label: 'FP-024 Veranda Nutmeg', file: 'FP-024_VERANDA_NUTMEG.jpg' },
+  { id: 'whot'  , label: 'FT-152 White Hot', file: 'FT-152_WHITE_HOT.jpg' },
+  { id: 'whtpl' , label: 'FT-185 White Plus', file: 'FT-185_WHITE_PLUS.jpg' },
+].map(f => ({
+  ...f,
+  url: BASE + (FABRIC_REAL_SCALE && FABRIC_TILES[f.id] ? FABRIC_TILE_DIR : '') + encodeURIComponent(f.file),  // full texture, loaded on click
+  thumb: BASE + 'thumbs/' + encodeURIComponent(f.file.replace(/\.png$/i, '.jpg')),  // small preview (see make_thumbs.py)
+}));
+
+/* ==================== State and rules ==================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let uid = 1;
+const newItem = from => ({ uid: uid++, type: '', qty: 1, other: '', mat: from?.mat || '', seat: from?.seat || '', media: [], notes: '',
+  seatJob: !!from?.seatJob, refinish: !!from?.refinish, weld: false, unsure: false,
+  frame: from?.frame ?? null, fabric: from?.fabric ?? null, strap: from?.strap ?? null, wood: from?.wood ?? null });
+const state = { items: [newItem()], cur: 0, step: 0, sub: 'frame', woodGroup: 'woodgrain', transport: '', property: 'Residential',
+  form: { name: '', phone: '', email: '', street: '', city: '', zip: '', notes: '' } };
+const cur = () => state.items[state.cur];
+const typeOf = it => TYPES.find(t => t.id === it.type);
+const matOf = it => MATERIALS.find(m => m.id === it.mat);
+const itemName = it => it.type === 'other' && it.other ? it.other : typeOf(it)?.name || 'New piece';
+
+// What is on the seat: 'sling', 'strap', 'wood' (Eco Wood boards) or 'none'
+function seatKind(it) {
+  if (it.mat === 'eco') return 'wood';
+  if (typeOf(it)?.table) return 'none';
+  return it.seat || 'none';
+}
+const SEAT_WORDS = {
+  sling: { job: 'Resling',            item: 'slings',         pick: 'Fabric' },
+  strap: { job: 'Restrap',            item: 'straps',         pick: 'Strap color' },
+  wood:  { job: 'Replace Eco Wood',   item: 'Eco Wood boards', pick: 'Eco Wood' },
+};
+// THE RULES. Weld repair: the frame is always blasted and refinished. Refinish: the old slings or straps are cut off, so
+// new ones are always needed. Resling or restrap alone: the frame is not blasted or painted and keeps its color.
+function jobs(it) {
+  const kind = seatKind(it), weld = it.weld, refinish = it.refinish || weld;
+  const seat = kind !== 'none' && (it.seatJob || refinish);
+  return { kind, weld, refinish, seat, unsure: it.unsure, any: weld || refinish || seat || it.unsure };
+}
+function jobNames(it) {
+  const j = jobs(it), out = [];
+  if (j.weld) out.push('Weld repair');
+  if (j.refinish) out.push('Blast and refinish frame');
+  if (j.seat) out.push(j.kind === 'wood' ? 'New Eco Wood boards' : j.kind === 'strap' ? 'New straps' : 'New slings');
+  if (j.unsure) out.push('Please advise');
+  return out;
+}
+const HELP = 'help';
+function finishes(it) {
+  const j = jobs(it), out = [], none = { name: 'Help me choose', css: '' };
+  if (j.refinish) {
+    const c = COLORS[it.frame];
+    out.push({ kind: 'Frame', ...(c ? { name: c.label, css: frameCSS(c) } : none) });
+  }
+  if (j.seat && j.kind === 'sling') { const f = FABRICS.find(x => x.id === it.fabric); out.push({ kind: 'Fabric', ...(f ? { name: f.label, css: `url("${f.thumb}") center / cover` } : none) }); }
+  if (j.seat && j.kind === 'strap') { const s = STRAPS.find(x => x.id === it.strap); out.push({ kind: 'Straps', ...(s ? { name: s.label, css: s.hex } : none) }); }
+  if (j.seat && j.kind === 'wood') { const w = WOOD_FINISHES.find(x => x.id === it.wood); out.push({ kind: 'Eco Wood', ...(w ? { name: w.label, css: woodCSS(w) } : none) }); }
+  return out;
+}
+const frameCSS = c => c.texture ? `url("${BASE}thumbs/${encodeURIComponent(c.textureThumb)}") center / cover, #666` : c.shine
+  ? `radial-gradient(circle at 34% 28%, rgba(255,255,255,.85) 0 7%, transparent 24%), ${c.hex}` : c.hex;
+
+// What still has to be filled in on a piece before moving past a step. Returns '' when it is fine.
+function missing(it, step) {
+  if (step === 0) {
+    if (!it.type) return 'Choose what kind of furniture it is';
+    if (!it.mat) return 'Choose what the frame is made of';
+    if (!matOf(it).ok) return `Sorry, we don't service ${matOf(it).name === 'PVC' ? 'PVC' : matOf(it).name.toLowerCase()} furniture`;
+    if (it.mat !== 'eco' && !typeOf(it).table && !it.seat) return 'Choose sling, strap or neither';
+  }
+  if (step === 1 && !jobs(it).any) return 'Choose at least one service';
+  return '';
+}
+
+/* ==================== Screens ==================== */
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3200); }
+
+function goStep(n) {
+  // Moving forward: everything before the wanted step has to be filled in (for every piece, when going to the quote)
+  if (n > state.step) {
+    const check = n === 3 ? state.items.map((_, i) => i) : [state.cur];
+    for (const i of check) for (let s = 0; s < Math.min(n, 2); s++) {
+      const m = missing(state.items[i], s);
+      if (m) { state.cur = i; state.step = s; render(true); toast(check.length > 1 && state.items.length > 1 ? `Piece ${i + 1}: ${m}` : m); return; }
+    }
+  }
+  state.step = n;
+  if (n === 2) state.sub = jobs(cur()).refinish ? 'frame' : 'seat';
+  render(true);
+}
+
+function render(top) {
+  const jb = jobs(cur()); if (state.sub === 'frame' && !jb.refinish && jb.seat) state.sub = 'seat'; else if (state.sub === 'seat' && !jb.seat) state.sub = 'frame';
+  const pane = $('pane'), keep = pane.scrollTop, step = state.step;
+  document.body.dataset.step = step;
+  renderPieces();
+  pane.innerHTML = [paneFurniture, paneServices, paneFinishes, paneQuote][step]();
+  pane.scrollTop = top ? 0 : keep;
+  document.querySelectorAll('.tab').forEach((b, i) => {
+    b.classList.toggle('selected', i === step); b.setAttribute('aria-selected', i === step); b.tabIndex = i === step ? 0 : -1;
+    b.classList.toggle('done', i < step);
+  });
+  moveInk();
+  $('back').hidden = step === 0;
+  $('next').textContent = ['Next: services', 'Next: finishes', toSeat() ? 'Next: ' + SEAT_WORDS[jobs(cur()).kind].pick.replace(/^[FS]/, c => c.toLowerCase()) : 'Next: review and send', 'Send repair request'][step];
+  renderPhotoCard();
+  updateStage3D();
+}
+// On Finishes, Next goes from the frame color to the fabric, straps or Eco Wood before the quote
+function toSeat() { const j = jobs(cur()); return state.step === 2 && state.sub === 'frame' && j.refinish && j.seat; }
+function moveInk() {
+  const t = document.querySelector('.tab.selected'), ink = document.querySelector('.tab-ink');
+  if (t) { ink.style.width = t.offsetWidth + 'px'; ink.style.transform = `translateX(${t.offsetLeft}px)`; }
+}
+function renderPieces() {
+  $('pieces').hidden = state.step === 3 || (state.items.length === 1 && !cur().type);
+  $('pieces').innerHTML = state.items.map((it, i) => `<span class="pc ${i === state.cur ? 'on' : ''}"><button data-act="piece" data-i="${i}" aria-pressed="${i === state.cur}">${it.qty} × ${esc(itemName(it))}</button>${
+    state.items.length > 1 ? `<button class="rm" data-act="rm" data-i="${i}" aria-label="Remove ${esc(itemName(it))}">×</button>` : ''}</span>`).join('') +
+    `<span class="pc add"><button data-act="add">+ Add another piece</button></span>`;
+}
+const opt = (act, v, on, name, sub = '', cls = '') => `<button class="opt ${cls} ${on ? 'selected' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${name}${sub ? `<small>${sub}</small>` : ''}</button>`;
+
+function paneFurniture() {
+  const it = cur(), t = typeOf(it), m = matOf(it), bad = m && !m.ok;
+  let h = `<p class="section-label">What is it?</p>
+    <div class="type-row"><select data-f="type" aria-label="Kind of furniture"><option value="">Choose a type…</option>${TYPES.map(x => `<option value="${x.id}" ${x.id === it.type ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
+    <div class="row"><span class="stepper"><button data-act="qty" data-v="-1" ${it.qty <= 1 ? 'disabled' : ''} aria-label="One fewer">−</button><output aria-label="Quantity">${it.qty}</output><button data-act="qty" data-v="1" aria-label="One more">+</button></span></div></div>`;
+  if (it.type === 'other') h += `<input class="txt" style="margin-top:8px" data-f="other" maxlength="60" placeholder="What is it? For example: bench, swing, umbrella base" aria-label="Describe the furniture" value="${esc(it.other)}">`;
+  h += `<p class="section-label">What is the frame made of?</p><div class="opts">${MATERIALS.map(x => opt('mat', x.id, it.mat === x.id, x.name, '', x.ok ? '' : 'no')).join('')}</div>`;
+  if (bad) return h + `<p class="note stop"><b>Sorry, we don't service ${m.name === 'PVC' ? 'PVC' : m.name.toLowerCase()} furniture.</b><br>We repair and refinish aluminum, cast aluminum and Eco Wood pieces. If you picked this by mistake, choose another material above.</p>`;
+  if (it.mat === 'unsure') h += `<p class="note">No problem. Add a clear photo below and we'll identify it for you. A quick test: a magnet doesn't stick to aluminum.</p>`;
+  if (it.mat && it.mat !== 'eco' && !t?.table) h += `<p class="section-label">What do you sit on?</p><div class="opts">
+    ${opt('seat', 'sling', it.seat === 'sling', 'Sling', 'One fabric panel')}${opt('seat', 'strap', it.seat === 'strap', 'Strap', 'Vinyl strips')}${opt('seat', 'none', it.seat === 'none', 'Neither', 'Cushions or bare frame')}</div>`;
+  h += `<p class="section-label">Photos or video <small>The whole piece, plus a close-up of any damage</small></p>` + mediaHTML(it);
+  return h;
+}
+function mediaHTML(it) {
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const input = '<input class="sr" type="file" id="file" accept="image/*,video/*" multiple>';
+  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos or a short video<small>Tap to choose or take one, or drop files here.<br>Up to ${MAX_FILES} files, including one video up to ${MAX_VIDEO_MB} MB.</small>${input}</label>`;
+  return `<div class="media">${it.media.map((m, i) => `<div class="shot">${thumb(m)}${m.video ? '<span class="vid">Video</span>' : ''}<button class="del" data-act="delmedia" data-i="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join('')}
+    ${it.media.length < MAX_FILES ? `<label class="drop tile" id="drop">${icon}Add more${input}</label>` : ''}</div>`;
+}
+const thumb = m => m.video ? `<video src="${m.url}#t=0.1" muted playsinline preload="metadata"></video>` : m.ok ? `<img src="${m.url}" alt="${esc(m.name)}">` : `<div class="doc">${esc(m.name)}</div>`;
+
+function svc(key, on, locked, name, text) {
+  return `<button class="svc ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" data-act="svc" data-v="${key}" ${locked ? 'disabled' : ''}><span class="box">✓</span><span><b>${name}</b><small>${text}</small></span>${locked ? '<span class="inc">Included</span>' : ''}</button>`;
+}
+function paneServices() {
+  const it = cur(), j = jobs(it), w = SEAT_WORDS[j.kind];
+  let h = `<p class="section-label">What does it need? <small>Choose all that apply</small></p>`;
+  if (w) h += svc('seatJob', j.seat, j.refinish, w.job, j.kind === 'wood' ? 'New Eco Wood boards in the color you choose.' : `New ${w.item} in the ${j.kind === 'sling' ? 'fabric' : 'color'} you choose.`);
+  h += svc('refinish', j.refinish, j.weld, 'Refinish', 'We sandblast the frame and paint it in a new color.');
+  h += svc('weld', j.weld, false, 'Weld repair', 'For cracked, broken or loose frame joints.');
+  h += svc('unsure', j.unsure, false, "I'm not sure, please advise", "We'll look at your photos and recommend what it needs.");
+  if (j.weld) h += `<p class="note"><b>Welding is our most complete repair.</b> The frame has to be blasted and refinished afterward${w ? `, and the existing ${w.item} can't be saved, so new ones are included` : ''}.</p>`;
+  else if (j.refinish && w) h += `<p class="note">The old ${w.item} ${j.kind === 'wood' ? 'come off' : 'are cut off'} before blasting, so new ones are included.</p>`;
+  else if (j.seat) h += `<p class="note">Your frame isn't blasted or painted with this service, so it keeps its current color.</p>`;
+  h += `<p class="section-label">Describe the damage <small>Optional</small></p><textarea class="txt" rows="3" data-f="notes" maxlength="1000" aria-label="Describe the damage" placeholder="For example: back leg cracked at the weld, two slings torn">${esc(it.notes)}</textarea>`;
+  return h;
+}
+
+function paneFinishes() {
+  const it = cur(), j = jobs(it), w = SEAT_WORDS[j.kind];
+  if (!j.any) return `<p class="note">Choose a service first and the colors you need will show here. <button class="lnk" data-act="step" data-v="1">Go to services</button></p>`;
+  if (!j.refinish && !j.seat) return `<p class="note">You asked us to advise, so there's nothing to pick yet. We'll go over colors with you once we've seen your photos.</p>`;
+  if (state.sub === 'frame' && !j.refinish) state.sub = 'seat';
+  if (state.sub === 'seat' && !j.seat) state.sub = 'frame';
+  let h = '';
+  if (j.refinish && j.seat) h += `<div class="wood-tabs"><button data-act="sub" data-v="frame" class="${state.sub === 'frame' ? 'selected' : ''}">Frame color</button><button data-act="sub" data-v="seat" class="${state.sub === 'seat' ? 'selected' : ''}">${w.pick}</button></div>`;
+  else h += `<p class="section-label">${state.sub === 'frame' ? 'Frame color' : w.pick}</p>`;
+  const help = (key, v) => `<button class="btn help-pick ${v === HELP ? 'selected' : ''}" data-act="pick" data-k="${key}" data-v="${HELP}" aria-pressed="${v === HELP}">Help me choose</button>`;
+  if (!j.refinish) h += `<p class="note" style="margin:0 0 12px">Your frame keeps its current color. Is it faded or chipped too? <button class="lnk" data-act="addref">Add refinishing</button></p>`;
+  if (state.sub === 'frame') {
+    h += help('frame', it.frame) + `<div class="swatches">${COLORS.map((c, i) => `<button class="color ${it.frame === i ? 'selected' : ''}" data-act="pick" data-k="frame" data-v="${i}" aria-pressed="${it.frame === i}"><span class="dot" style='background:${frameCSS(c)}'></span><span class="name">${c.label}</span></button>`).join('')}</div>`;
+  } else if (j.kind === 'sling') {
+    h += help('fabric', it.fabric) + `<div class="fabric-grid">${FABRICS.map(f => `<button class="fabric-swatch ${it.fabric === f.id ? 'selected' : ''}" data-act="pick" data-k="fabric" data-v="${f.id}" aria-pressed="${it.fabric === f.id}"><img src="${f.thumb}" alt="" loading="lazy"><span>${f.label}</span></button>`).join('')}</div>`;
+  } else if (j.kind === 'strap') {
+    if (STRAPS_ARE_PLACEHOLDERS) h += `<p class="note" style="margin:0 0 12px"><b>Placeholder colors.</b> The real strap colors go here.</p>`;
+    h += help('strap', it.strap) + `<div class="swatches">${STRAPS.map(s => `<button class="color ${it.strap === s.id ? 'selected' : ''}" data-act="pick" data-k="strap" data-v="${s.id}" aria-pressed="${it.strap === s.id}"><span class="dot" style="background:${s.hex}"></span><span class="name">${s.label}</span></button>`).join('')}</div>`;
+  } else {
+    h += help('wood', it.wood) + `<div class="wood-tabs">${WOOD_GROUPS.map(g => `<button data-act="wg" data-v="${g.id}" class="${state.woodGroup === g.id ? 'selected' : ''}">${g.name}</button>`).join('')}</div>
+      <div class="swatches">${WOOD_FINISHES.filter(x => x.group === state.woodGroup).map(x => `<button class="wood ${it.wood === x.id ? 'selected' : ''}" data-act="pick" data-k="wood" data-v="${x.id}" aria-pressed="${it.wood === x.id}"><span class="dot" style='background:${woodCSS(x)}'></span><span class="name">${x.label}</span></button>`).join('')}</div>`;
+  }
+  return h + `<p class="hint">Colors can look a little different from screen to screen.</p>`;
+}
+
+function paneQuote() {
+  const f = state.form;
+  const inp = (k, label, type = 'text', cls = '', ac = '') => `<label class="inp ${cls}" data-inp="${k}">${label}<input type="${type}" data-form="${k}" value="${esc(f[k])}" autocomplete="${ac}" ${k === 'zip' ? 'inputmode="numeric" maxlength="10"' : ''}></label>`;
+  let h = `<p class="section-label">Your request</p>` + state.items.map((it, i) => `<div class="job"><header><span class="q">${it.qty}</span><b>${esc(itemName(it))}</b><button class="lnk" data-act="edit" data-i="${i}">Edit</button></header>
+    <p>${matOf(it).id === 'unsure' ? 'Material to be identified' : matOf(it).name}${{ sling: ', sling', strap: ', strap' }[jobs(it).kind] || ''} · ${jobNames(it).join(' + ')}</p>
+    <div class="fins">${finishes(it).map(x => `<span class="chip">${x.css ? `<span class="sw" style='background:${x.css}'></span>` : ''}${x.kind}: ${x.name}</span>`).join('')}
+    <span class="chip">${it.media.length ? `${it.media.length} photo${it.media.length > 1 ? 's' : ''} or video` : 'No photos'}</span></div></div>`).join('');
+  const bare = state.items.findIndex(it => !it.media.length);
+  if (bare >= 0) h += `<p class="note">Photos help us quote faster and more accurately. <button class="lnk" data-act="edit" data-i="${bare}">Add photos</button></p>`;
+  h += `<button class="btn" style="width:100%;margin-top:8px" data-act="add">+ Add another piece</button>`;
+  h += `<p class="section-label">Getting it to us</p><div class="opts two">${opt('trans', 'drop', state.transport === 'drop', "I'll drop it off", 'and pick it up')}${opt('trans', 'pick', state.transport === 'pick', 'Pickup and delivery', 'Fee based on mileage')}</div>`;
+  if (state.transport === 'pick') h += `<div class="form-grid">${inp('street', 'Street address', 'text', 'wide', 'street-address')}${inp('city', 'City', 'text', '', 'address-level2')}${inp('zip', 'ZIP code', 'text', '', 'postal-code')}</div><p class="hint">We'll include the pickup and delivery fee in your quote.</p>`;
+  h += `<p class="section-label">Your details</p><div class="opts two" style="margin-bottom:12px">${['Residential', 'Commercial'].map(p => opt('prop', p, state.property === p, p)).join('')}</div>
+    <div class="form-grid">${inp('name', 'Name', 'text', 'wide', 'name')}${inp('phone', 'Phone', 'tel', '', 'tel')}${inp('email', 'Email', 'email', '', 'email')}
+    <label class="inp wide">Anything else? (optional)<textarea rows="2" data-form="notes" maxlength="1000">${esc(f.notes)}</textarea></label></div>`;
+  return h;
+}
+
+function renderPhotoCard() {
+  const m = cur().media.find(x => x.ok && !x.video) || cur().media.find(x => x.video), el = $('photoCard');
+  el.hidden = !m || state.step === 3;
+  if (m) el.innerHTML = thumb(m) + '<figcaption>Your photo</figcaption>';
+}
+
+/* ==================== Photos ==================== */
+async function addFiles(files) {
+  const it = cur();
+  for (const file of files) {
+    if (it.media.length >= MAX_FILES) { toast(`Up to ${MAX_FILES} files per piece`); break; }
+    const video = file.type.startsWith('video/');
+    if (!video && !file.type.startsWith('image/') && !/\.hei[cf]$/i.test(file.name)) { toast(`${file.name} isn't a photo or video`); continue; }
+    if (video && it.media.some(m => m.video)) { toast('One video per piece, please'); continue; }
+    if (video && file.size > MAX_VIDEO_MB * 1048576) { toast(`That video is over ${MAX_VIDEO_MB} MB. Try a shorter clip`); continue; }
+    let blob = file, ok = true;
+    if (!video) {
+      // Shrink big phone photos before they are sent, so uploads work on a weak signal
+      try {
+        const bmp = await createImageBitmap(file), k = Math.min(1, PHOTO_MAX_PX / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const small = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.84));
+        if (small && small.size < file.size) blob = small;
+      } catch { ok = false; }          // a format this browser can't show (some iPhone HEIC files): keep the original
+    }
+    it.media.push({ name: file.name, video, ok, blob, url: URL.createObjectURL(blob) });
+  }
+  render();
+}
+
+/* ==================== Sending (test version: nothing leaves the page) ==================== */
+function send() {
+  const f = state.form, bad = [];
+  if (!state.transport) { toast('Choose drop-off or pickup and delivery'); document.querySelector('[data-act="trans"]').scrollIntoView({ block: 'center' }); return; }
+  if (!f.name.trim()) bad.push('name');
+  if (f.phone.replace(/\D/g, '').length < 10) bad.push('phone');
+  if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) bad.push('email');
+  if (state.transport === 'pick') { if (!f.street.trim()) bad.push('street'); if (!f.city.trim()) bad.push('city'); if (!/^\d{5}(-\d{4})?$/.test(f.zip.trim())) bad.push('zip'); }
+  document.querySelectorAll('[data-inp]').forEach(l => l.classList.toggle('invalid', bad.includes(l.dataset.inp)));
+  if (bad.length) { const first = document.querySelector('.inp.invalid input'); first.focus(); first.scrollIntoView({ block: 'center' });
+    toast({ name: 'Please add your name', phone: 'Please enter a 10-digit phone number', email: 'Please check your email address', street: 'Please add the pickup address', city: 'Please add the city', zip: 'Please enter a 5-digit ZIP code' }[first.dataset.form]); return; }
+  const d = new Date(), ref = 'SRQ-' + [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const row = (k, v) => `<div><span class="k">${k}</span> ${v}</div>`;
+  $('sent').innerHTML = `<div class="sent-in"><h2>Thanks, ${esc(f.name.trim().split(/\s+/)[0])}</h2>
+    <p>This is where the customer sees that their request was received. Reference <b>${ref}</b>. <b>This is the test version, so nothing was actually sent.</b></p>
+    <p style="margin-bottom:8px"><b style="color:var(--ink)">What your shop would receive:</b></p>
+    <div class="mail"><h3>Repair request ${ref}</h3>${row('Customer', `${esc(f.name)} (${state.property})`)}${row('Phone', esc(f.phone))}${row('Email', esc(f.email))}
+      ${row('Transport', state.transport === 'pick' ? `Pickup and delivery: ${esc(f.street)}, ${esc(f.city)} ${esc(f.zip)}` : 'Customer drop-off')}${f.notes.trim() ? row('Notes', esc(f.notes)) : ''}
+      ${state.items.map((it, i) => { const j = jobs(it); return `<h4>${i + 1}. ${it.qty} × ${esc(itemName(it))}</h4>${row('Material', matOf(it).id === 'unsure' ? 'Customer not sure, check photos' : matOf(it).name)}
+        ${j.kind === 'sling' || j.kind === 'strap' ? row('Seat', j.kind === 'sling' ? 'Sling' : 'Strap') : ''}${row('Work', jobNames(it).join(' + '))}${row('Blast and paint', j.refinish ? 'Yes' : j.any && !j.seat ? 'To be decided' : 'No, frame keeps its color')}
+        ${finishes(it).map(x => row(x.kind, x.name)).join('')}${it.notes.trim() ? row('Damage', esc(it.notes)) : ''}${it.media.length ? `<div class="ph">${it.media.map(thumb).join('')}</div>` : row('Photos', 'None')}`; }).join('')}</div>
+    <div class="actions"><button class="btn" data-act="closesent">Back to the form</button><button class="btn" data-act="restart">Start over</button></div></div>`;
+  $('sent').hidden = false; $('sent').scrollTop = 0;
+  $('sent').querySelector('button').focus({ preventScroll: true });
+}
+
+/* ==================== Events ==================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const { act, v } = b.dataset, i = +b.dataset.i, it = cur();
+  switch (act) {
+    case 'piece': state.cur = i; if (state.step > 0 && missing(cur(), 0)) state.step = 0; else if (state.step > 1 && missing(cur(), 1)) state.step = 1; render(true); return;
+    case 'add': {
+      const m = missing(it, 0); if (m && state.step !== 3) { toast(m); return; }
+      state.items.push(newItem(it)); state.cur = state.items.length - 1; state.step = 0; render(true); toast('Copied your material and colors to the new piece'); return; }
+    case 'rm': state.items[i].media.forEach(m => URL.revokeObjectURL(m.url)); state.items.splice(i, 1); if (state.cur >= i && state.cur > 0) state.cur--; render(); return;
+    case 'edit': state.cur = i; state.step = 0; render(true); return;
+    case 'qty': it.qty = Math.min(999, Math.max(1, it.qty + +v)); break;
+    case 'mat': it.mat = v; break;
+    case 'seat': it.seat = v; if (v === 'none') it.seatJob = false; break;
+    case 'svc': it[v] = !it[v]; break;
+    case 'delmedia': URL.revokeObjectURL(it.media[i].url); it.media.splice(i, 1); break;
+    case 'step': goStep(+v); return;
+    case 'sub': state.sub = v; render(true); return;
+    case 'wg': state.woodGroup = v; break;
+    case 'addref': it.refinish = true; state.sub = 'frame'; render(true); return;
+    case 'pick': it[b.dataset.k] = b.dataset.k === 'frame' && v !== HELP ? +v : v; break;
+    case 'trans': state.transport = v; break;
+    case 'prop': state.property = v; break;
+    case 'closesent': $('sent').hidden = true; return;
+    case 'restart': location.reload(); return;
+  }
+  const sel = `[data-act="${act}"][data-v="${v}"]` + (b.dataset.k ? `[data-k="${b.dataset.k}"]` : '');
+  render();
+  if (v !== undefined) document.querySelector(sel)?.focus({ preventScroll: true });
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.form) { state.form[t.dataset.form] = t.value; t.closest('.inp')?.classList.remove('invalid'); }
+  else if (t.dataset.f === 'type') { cur().type = t.value; render(); document.querySelector('[data-f="type"]').focus(); }
+  else if (t.dataset.f) { cur()[t.dataset.f] = t.value; if (t.dataset.f === 'other') renderPieces(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'file') addFiles([...e.target.files]); });
+document.addEventListener('dragover', e => { e.preventDefault(); $('drop')?.classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop')?.classList.remove('over'); });
+document.addEventListener('drop', e => { e.preventDefault(); $('drop')?.classList.remove('over'); if (state.step === 0 && $('drop') && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => goStep(+b.dataset.step)));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+  goStep(Math.min(3, Math.max(0, state.step + d))); document.querySelector('.tab.selected').focus();
+});
+$('next').addEventListener('click', () => { if (state.step === 3) send(); else if (toSeat()) { state.sub = 'seat'; render(true); } else goStep(state.step + 1); });
+$('back').addEventListener('click', () => goStep(state.step - 1));
+addEventListener('keydown', e => { if (e.key === 'Escape') $('sent').hidden = true; });
+addEventListener('resize', moveInk);
+document.fonts?.ready.then(moveInk);
+
+/* ==================== 3D example ==================== */
+// If 3D can't start (old device, blocked download), the form still works without it.
+let stage = null;
+function updateStage3D() {
+  const it = cur(), j = jobs(it), t = typeOf(it) || TYPES[0], eco = it.mat === 'eco';
+  const showFrame = j.refinish || !j.any;
+  let cap = eco && !t.table ? 'Example only: colors shown on one of our Eco Wood tables' : 'Example only: your colors on a similar piece';
+  if (j.any && !j.refinish && j.seat) cap += '. Your frame keeps its own color';
+  $('captionText').textContent = cap;
+  $('caption').hidden = !stage || !it.type;
+  stage?.show({ file: eco ? (t.eco || ECO_MODEL) : t.file, yaw: eco ? 0 : t.yaw || 0,
+    frame: showFrame ? COLORS[it.frame] || COLORS[0] : { hex: '#8d9296' },
+    seat: j.kind === 'strap' ? 'strap' : 'sling', fabric: FABRICS.some(f => f.id === it.fabric) ? it.fabric : DEFAULT_FABRIC,
+    strap: (STRAPS.find(s => s.id === it.strap) || STRAPS[1]).hex, wood: WOOD_FINISHES.some(w => w.id === it.wood) ? it.wood : WOOD_DEFAULT });
+}
+
+async function startStage() {
+  const THREE = await import('three');
+  const [{ OrbitControls }, { GLTFLoader }, { RoomEnvironment }, { MeshoptDecoder }] = await Promise.all([
+    import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/environments/RoomEnvironment.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
+  const box = $('viewer'), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.9;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  box.appendChild(renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, autoRotate: !matchMedia('(prefers-reduced-motion: reduce)').matches, autoRotateSpeed: 1.4, enablePan: false, maxPolarAngle: Math.PI / 2 - 0.05 });
+  controls.addEventListener('start', () => { controls.autoRotate = false; });
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.85;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+  const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(2.2, 4, 1.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.1, far: 10 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.006;
+  const rim = new THREE.DirectionalLight(0xffffff, 1); rim.position.set(-5, 1.2, -6);
+  const fill = new THREE.DirectionalLight(0xeef2ff, 0.45); fill.position.set(-6, 2.5, 4);
+  scene.add(key, rim, fill);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.32 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const dc = document.createElement('canvas'); dc.width = dc.height = 1024; const g = dc.getContext('2d');
+  const pool = g.createRadialGradient(512, 512, 0, 512, 512, 512); pool.addColorStop(0, 'rgba(255,255,255,.2)'); pool.addColorStop(.6, 'rgba(255,255,255,.07)'); pool.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = pool; g.fillRect(0, 0, 1024, 1024); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1.5;
+  for (let r = 60; r < 470; r += 52) { g.beginPath(); g.arc(512, 512, r, 0, 7); g.stroke(); }
+  for (const [s, w] of [['rgba(110,200,235,.55)', 3], ['rgba(110,200,235,.16)', 14]]) { g.strokeStyle = s; g.lineWidth = w; g.beginPath(); g.arc(512, 512, 478, 0, 7); g.stroke(); }
+  const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ map: dt, transparent: true, depthWrite: false, toneMapped: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.001; disc.renderOrder = -2; scene.add(disc);
+
+const FRAME_ROUGHNESS = 0.5, FABRIC_ROUGHNESS = 1, FABRIC_TONE = 0.62, FABRIC_SPECULAR = 0.15, FABRIC_MIX_CELL = 1, FABRIC_MIX_EDGE = 0.12;
+const frameMat = new THREE.MeshStandardMaterial({ color: COLORS[0].hex || '#111111', roughness: FRAME_ROUGHNESS, metalness: 0, side: THREE.DoubleSide });
+const fabricMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setScalar(FABRIC_TONE), roughness: FABRIC_ROUGHNESS, metalness: 0,
+  specularIntensity: FABRIC_SPECULAR, side: THREE.DoubleSide });
+// Randomised repeats (see FABRIC_STOCHASTIC). The surface is cut into patches about one repeat across; each patch
+// reads the image from its own random starting point, and neighbouring patches blend over a narrow soft edge.
+// The blend keeps the weave's contrast (it doesn't average two patches into a blur). Mode 0 = plain repeat.
+const fabricMix = { value: 0 };
+fabricMat.onBeforeCompile = shader => {
+  shader.uniforms.fabricMix = fabricMix;
+  const fn = `
+uniform float fabricMix;
+vec2 fabHash(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+vec4 fabricSample(sampler2D tex, vec2 uv) {
+  vec2 gx = dFdx(uv), gy = dFdy(uv);
+  if (fabricMix < 0.5) return textureGrad(tex, uv, gx, gy);
+  vec2 q = uv / ${FABRIC_MIX_CELL.toFixed(4)} - 0.5;
+  vec2 i = floor(q), f = fract(q);
+  vec2 w = smoothstep(0.5 - ${FABRIC_MIX_EDGE.toFixed(4)}, 0.5 + ${FABRIC_MIX_EDGE.toFixed(4)}, f);
+  vec4 mean = textureLod(tex, uv, 12.0);
+  vec4 acc = vec4(0.0), lin = vec4(0.0); float ww = 0.0, ws = 0.0;
+  for (int k = 0; k < 4; k++) {
+    vec2 o = vec2(float(k & 1), float(k >> 1));
+    float wk = (o.x > 0.5 ? w.x : 1.0 - w.x) * (o.y > 0.5 ? w.y : 1.0 - w.y);
+    if (wk < 0.001) continue;
+    vec2 off = fabHash(i + o);
+    if (fabricMix < 1.5) off.x = 0.0;   // stripes: move along the stripes only
+    vec4 c = textureGrad(tex, uv + off, gx, gy);
+    acc += wk * (c - mean); lin += wk * c;
+    ww += wk * wk; ws += wk;
+  }
+  // Stripes: patches meet within the same stripe, so a plain blend keeps its colour. (The contrast-keeping blend
+  // below measures from the whole fabric's average, which would darken a wide solid stripe at every join.)
+  if (fabricMix < 1.5) return lin / max(ws, 1e-4);
+  return clamp(mean + acc / sqrt(max(ww, 1e-4)), 0.0, 1.0);
+}
+`;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\n' + fn)
+    .replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'fabricSample( map, vMapUv )'))
+    .replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replaceAll('texture2D( bumpMap,', 'fabricSample( bumpMap,'));
+};
+fabricMat.customProgramCacheKey = () => 'fabric-mix';
+
+const insetMat = new THREE.MeshStandardMaterial({ color: '#b9ab98', roughness: WOOD_ROUGHNESS, metalness: 0, side: THREE.DoubleSide });
+  // Straps: the sling surface cut into 2" bands across the seat, in one solid vinyl color
+  const strapMat = new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide, defines: { USE_UV: '' } });
+  strapMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (fract(vUv.y / 0.07) > 0.72) discard;'); };
+
+function isInsetMesh(obj) {
+  for (let o = obj; o; o = o.parent) if (o.name && o.name.toUpperCase().includes('INSET')) return true;
+  return false;
+}
+
+function isFabricMesh(obj) {
+  for (let o = obj; o; o = o.parent) if (o.name && o.name.toUpperCase().includes('FABRIC')) return true;
+  return false;
+}
+
+// Rescales a fabric mesh's UVs to metres of real surface, measured with the mesh's own transform and the load-time
+// resize, so a texture with repeat = 1 / (tile size in metres) shows at true size.
+function fabricUVsToMetres(mesh, scale = 1) {
+  const g = mesh.geometry, pos = g.attributes.position, uv = g.attributes.uv;
+  if (!uv || g.userData.uvScaled) return;
+  const idx = g.index ? g.index.array : null, n = idx ? idx.length : pos.count, m = mesh.matrixWorld;
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  let worldArea = 0, uvArea = 0;
+  for (let i = 0; i < n; i += 3) {
+    const a = idx ? idx[i] : i, b = idx ? idx[i + 1] : i + 1, c = idx ? idx[i + 2] : i + 2;
+    A.fromBufferAttribute(pos, a).applyMatrix4(m); B.fromBufferAttribute(pos, b).applyMatrix4(m); C.fromBufferAttribute(pos, c).applyMatrix4(m);
+    worldArea += B.sub(A).cross(C.sub(A)).length() / 2;
+    uvArea += Math.abs((uv.getX(b) - uv.getX(a)) * (uv.getY(c) - uv.getY(a)) - (uv.getX(c) - uv.getX(a)) * (uv.getY(b) - uv.getY(a))) / 2;
+  }
+  worldArea *= scale * scale;
+  if (!worldArea || !uvArea) return;
+  const k = Math.sqrt(worldArea / uvArea);   // metres per UV unit
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
+  uv.needsUpdate = true;
+  g.userData.uvScaled = true;
+}
+
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), texLoader = new THREE.TextureLoader(), models = new Map(), tex = new Map();
+  let now = null, want = {}, fabricMeshes = [];
+  const load = m => { const k = m.file; if (!models.has(k)) { const p = loader.loadAsync(BASE + m.file + '?v=' + ASSET_VERSION).then(gl => {
+      const s = gl.scene; s.updateMatrixWorld(true); const fabs = [];
+      s.traverse(o => { if (!o.isMesh) return; o.castShadow = true;
+        if (isInsetMesh(o)) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); fabs.push(o); } else o.material = frameMat; });
+      const inner = new THREE.Group(); inner.add(s); inner.rotation.y = THREE.MathUtils.degToRad(m.yaw); const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(holder, true), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
+      inner.position.set(-c.x, -b.min.y, -c.z); return { holder, fabs, size }; });
+    models.set(k, p); p.catch(() => models.delete(k)); } return models.get(k); };
+  const texture = (url, set) => { if (!tex.has(url)) tex.set(url, texLoader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; set(t); return t; })); return tex.get(url); };
+
+  function frameCam(size, snap) {
+    const w = box.clientWidth, h = box.clientHeight, wide = innerWidth >= 900, free = wide ? w - 540 : w;
+    const r = Math.hypot(size.x, size.y, size.z) / 2, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(r / tan, r / (tan * free / h)) * (wide ? 1.12 : 0.92);
+    const dir = snap ? new THREE.Vector3(0.5, 0.38, 1) : camera.position.clone().sub(controls.target);
+    controls.target.set(0, size.y * 0.48, 0); camera.position.copy(dir.normalize().multiplyScalar(dist)).add(controls.target);
+    controls.minDistance = dist * 0.4; controls.maxDistance = dist * 2; disc.scale.setScalar(Math.max(0.5, Math.hypot(size.x, size.z) / 2) * 1.35);
+  }
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h); camera.aspect = w / h;
+    if (innerWidth >= 900) camera.setViewOffset(w, h, -260, 0, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); if (now) frameCam(now.size);
+  }
+  new ResizeObserver(resize).observe(box); resize();
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+  const warn = e => console.warn('3D example:', e);
+  return { show(o) {
+    const prev = want; want = o;
+    if (prev.file !== o.file) load(o).then(m => { if (want.file !== o.file) return; const first = !now; if (now) scene.remove(now.holder); now = m; scene.add(m.holder); fabricMeshes = m.fabs; seat(); frameCam(m.size, first); }).catch(warn);
+    const seat = () => fabricMeshes.forEach(f => { f.material = want.seat === 'strap' ? strapMat : fabricMat; });
+    seat(); strapMat.color.set(o.strap).multiplyScalar(0.62);
+    if (prev.frame?.label !== o.frame.label || prev.frame?.hex !== o.frame.hex) {
+      const set = t => { if (want.frame !== o.frame) return; frameMat.map = t; frameMat.color.set(t ? '#ffffff' : o.frame.hex); frameMat.roughness = o.frame.roughness ?? 0.5; frameMat.envMapIntensity = o.frame.reflect ?? 1; frameMat.needsUpdate = true; };
+      if (o.frame.texture) texture(o.frame.texture, t => t.repeat.set(FRAME_TEXTURE_REPEAT, FRAME_TEXTURE_REPEAT)).then(set).catch(warn); else set(null);
+    }
+    if (prev.fabric !== o.fabric) { const f = FABRICS.find(x => x.id === o.fabric), tile = FABRIC_TILES[f.id];
+      texture(f.url, t => t.repeat.set(1 / (tile.w * 0.0254), 1 / (tile.h * 0.0254))).then(t => { if (want.fabric !== o.fabric) return; fabricMat.map = t; fabricMix.value = { free: 2, stripe: 1 }[tile.mix] || 0; fabricMat.needsUpdate = true; }).catch(warn); }
+    if (prev.wood !== o.wood) { const w = woodById(o.wood); texture(w.url, t => t.repeat.set(1 / WOOD_TILE_M, 1 / WOOD_TILE_M)).then(t => { if (want.wood !== o.wood) return; insetMat.map = t; insetMat.color.set('#fff'); insetMat.needsUpdate = true; }).catch(warn); }
+  } };
+}
+
+render(true);
+startStage().then(s => { stage = s; updateStage3D(); }).catch(e => { console.warn('3D example is off:', e); $('caption').hidden = true; });
+</script>
+</body>
+</html>
