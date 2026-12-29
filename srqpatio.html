@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>SRQ Patio Furniture Repair – Repair Request</title>
+<title>Sarasota Patio Furniture Repair – Repair Request</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -209,9 +210,19 @@
 
   /* ================= Repair request additions ================= */
   #panel { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
-  .panel-head { padding: 18px 20px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-  .test-tag { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; padding: 5px 10px; border-radius: 999px; color: #ffd9a0;
-    border: 1px solid rgba(255, 200, 120, .4); background: rgba(255, 180, 80, .1); }
+  .panel-head { padding: 12px 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; color: #1b365d; }
+  .brand { display: block; height: 58px; width: auto; min-width: 0; object-fit: contain; }
+  .head-r { flex: none; text-align: right; }
+  .head-r h1 { font-family: var(--serif); font-weight: 400; font-size: 25px; line-height: 1; margin: 0 0 6px; }
+  .test-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; color: #9a3f17; background: #fde9df; }
+
+  /* Opening screen: the logo, until the 3D example is ready. It clears by itself after 7 seconds whatever happens. */
+  #splash { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: #fff; transition: opacity .6s, visibility .6s; animation: splashOff .6s 7s forwards; }
+  #splash img { width: min(440px, 76vw); height: auto; }
+  #splash.done { opacity: 0; visibility: hidden; }
+  @keyframes splashOff { to { opacity: 0; visibility: hidden; } }
+  .sent-logo { display: block; width: min(260px, 70%); height: auto; margin: 0 auto 18px; }
+
   .tab-content { max-height: none; min-height: 0; }
   .tab.done i { color: var(--accent); }
   .tab { position: relative; }
@@ -308,6 +319,8 @@
   /* Sent */
   #sent { position: fixed; inset: 0; z-index: 4000; overflow: auto; padding: 32px 16px; background: rgba(4, 14, 26, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .sent-in { max-width: 680px; margin: 0 auto; border-radius: 22px; padding: 26px; background: #0b2140; border: 1px solid var(--line-strong); }
+  .sent-top { background: #fff; margin: -26px -26px 22px; padding: 22px; border-radius: 21px 21px 0 0; }
+  .sent-top .sent-logo { margin: 0 auto; }
   .sent-in h2 { font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 1.05; margin: 0 0 8px; }
   .sent-in > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.55; }
   .mail { background: #fff; color: #10232b; border-radius: 14px; padding: 20px; font-size: 13.5px; line-height: 1.55; margin: 0 0 16px; overflow-wrap: anywhere; }
@@ -323,7 +336,9 @@
     #viewer { inset: 0 0 auto 0; height: var(--stage-h, 20dvh); }
     body[data-step="2"] { --stage-h: 34dvh; }
     #panel { top: var(--stage-h, 20dvh); left: 0; right: 0; bottom: 0; width: auto; max-height: none; border-radius: 20px 20px 0 0; animation: none; }
-    .panel-head { padding: 14px 16px 10px; }
+    .panel-head { padding: 9px 14px; margin-bottom: 10px; }
+    .brand { height: 40px; }
+    .head-r h1 { font-size: 21px; margin-bottom: 4px; }
     .panel-body { flex: 1; padding: 0 14px 12px; }
     .title { font-size: 25px; margin-top: 3px; }
     #caption { left: 10px; right: 10px; top: 8px; bottom: auto; }
@@ -335,10 +350,11 @@
     .inp input, .inp textarea, .txt, select { font-size: 16px; }   /* stops iPhones zooming in on a field */
     .color .name, .wood .name, .fabric-swatch span { font-size: 11px; }
   }
-  @media (max-width: 420px) { .media { grid-template-columns: repeat(3, 1fr); } .test-tag { font-size: 9.5px; padding: 4px 8px; } }
+  @media (max-width: 420px) { .media { grid-template-columns: repeat(3, 1fr); } .brand { height: 36px; } .test-tag { font-size: 10px; } }
 </style>
 </head>
 <body data-stage="night" data-step="0">
+<div id="splash" aria-hidden="true"><img src="SRQ_STACKED.png" alt=""></div>
 <div id="viewer" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 <div id="caption"><span id="captionText"></span></div>
@@ -347,11 +363,8 @@
 
 <main id="panel" class="glass">
   <div class="panel-head">
-    <div>
-      <div class="eyebrow">SRQ Patio Furniture Repair</div>
-      <h1 class="title" style="margin-bottom:0">Repair <em>Request</em></h1>
-    </div>
-    <span class="test-tag">Test version</span>
+    <img src="SRQ_BANNER.png" alt="Sarasota Patio Furniture Repair" class="brand">
+    <div class="head-r"><h1>Repair <em>Request</em></h1><span class="test-tag">Test version</span></div>
   </div>
   <div class="panel-body">
     <div id="pieces"></div>
@@ -869,7 +882,7 @@ function send() {
     toast({ name: 'Please add your name', phone: 'Please enter a 10-digit phone number', email: 'Please check your email address', street: 'Please add the pickup address', city: 'Please add the city', zip: 'Please enter a 5-digit ZIP code' }[first.dataset.form]); return; }
   const d = new Date(), ref = 'SRQ-' + [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
   const row = (k, v) => `<div><span class="k">${k}</span> ${v}</div>`;
-  $('sent').innerHTML = `<div class="sent-in"><h2>Thanks, ${esc(f.name.trim().split(/\s+/)[0])}</h2>
+  $('sent').innerHTML = `<div class="sent-in"><div class="sent-top"><img class="sent-logo" src="SRQ_STACKED.png" alt="Sarasota Patio Furniture Repair"></div><h2>Thanks, ${esc(f.name.trim().split(/\s+/)[0])}</h2>
     <p>This is where the customer sees that their request was received. Reference <b>${ref}</b>. <b>This is the test version, so nothing was actually sent.</b></p>
     <p style="margin-bottom:8px"><b style="color:var(--ink)">What your shop would receive:</b></p>
     <div class="mail"><h3>Repair request ${ref}</h3>${row('Customer', `${esc(f.name)} (${state.property})`)}${row('Phone', esc(f.phone))}${row('Email', esc(f.email))}
@@ -936,6 +949,8 @@ document.fonts?.ready.then(moveInk);
 /* ==================== 3D example ==================== */
 // If 3D can't start (old device, blocked download), the form still works without it.
 let stage = null;
+const splashAt = performance.now();
+function splashOff() { setTimeout(() => $('splash').classList.add('done'), Math.max(0, 1200 - (performance.now() - splashAt))); }
 function updateStage3D() {
   const it = cur(), j = jobs(it), t = typeOf(it) || TYPES[0], eco = it.mat === 'eco';
   const showFrame = j.refinish || !j.any;
@@ -1093,7 +1108,7 @@ function fabricUVsToMetres(mesh, scale = 1) {
   const warn = e => console.warn('3D example:', e);
   return { show(o) {
     const prev = want; want = o;
-    if (prev.file !== o.file) load(o).then(m => { if (want.file !== o.file) return; const first = !now; if (now) scene.remove(now.holder); now = m; scene.add(m.holder); fabricMeshes = m.fabs; seat(); frameCam(m.size, first); }).catch(warn);
+    if (prev.file !== o.file) load(o).then(m => { if (want.file !== o.file) return; const first = !now; if (now) scene.remove(now.holder); now = m; scene.add(m.holder); fabricMeshes = m.fabs; seat(); frameCam(m.size, first); if (first) splashOff(); }).catch(e => { warn(e); splashOff(); });
     const seat = () => fabricMeshes.forEach(f => { f.material = want.seat === 'strap' ? strapMat : fabricMat; });
     seat(); strapMat.color.set(o.strap).multiplyScalar(0.62);
     if (prev.frame?.label !== o.frame.label || prev.frame?.hex !== o.frame.hex) {
@@ -1107,7 +1122,7 @@ function fabricUVsToMetres(mesh, scale = 1) {
 }
 
 render(true);
-startStage().then(s => { stage = s; updateStage3D(); }).catch(e => { console.warn('3D example is off:', e); $('caption').hidden = true; });
+startStage().then(s => { stage = s; updateStage3D(); }).catch(e => { console.warn('3D example is off:', e); splashOff(); $('caption').hidden = true; });
 </script>
 </body>
 </html>
