@@ -722,8 +722,8 @@ function jobNames(it) {
   return out;
 }
 const HELP = 'help';
-// A request can't be sent until every piece has at least one photo (a video alone doesn't count)
-const hasPhoto = it => it.media.some(m => !m.video);
+// A request can't be sent until every piece has at least one photo or video
+const hasMedia = it => it.media.length > 0;
 const accentCount = it => seatKind(it) === 'strap' && typeOf(it)?.strapFile ? typeOf(it).accents || 0 : 0;   // 1 = top of the back, last = front of the seat
 function finishes(it) {
   const j = jobs(it), out = [], none = { name: 'Help me choose', css: '' };
@@ -813,14 +813,13 @@ function paneFurniture() {
   if (it.mat === 'unsure') h += `<p class="note">No problem. Add a clear photo below and we'll identify it for you. A quick test: a magnet doesn't stick to aluminum.</p>`;
   if (it.mat && it.mat !== 'eco' && !t?.table) h += `<p class="section-label">What do you sit on?</p><div class="opts">
     ${opt('seat', 'sling', it.seat === 'sling', 'Sling', 'One fabric panel')}${opt('seat', 'strap', it.seat === 'strap', 'Strap', 'Vinyl strips')}${opt('seat', 'none', it.seat === 'none', 'Neither', 'Cushions or bare frame')}</div>`;
-  h += `<p class="section-label">Photos <small>At least one required. Show the whole piece, plus any damage</small></p>` + mediaHTML(it);
-  if (it.media.length && !hasPhoto(it)) h += `<p class="note">Thanks for the video. Please add at least one photo too.</p>`;
+  h += `<p class="section-label">Photos or video <small>Required. Show the whole piece and any damage</small></p>` + mediaHTML(it);
   return h;
 }
 function mediaHTML(it) {
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const input = '<input class="sr" type="file" id="file" accept="image/*,video/*" multiple>';
-  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos<small>Tap to choose or take one, or drop files here.<br>Up to ${MAX_FILES} files, and you can include one video up to ${MAX_VIDEO_MB} MB.</small>${input}</label>`;
+  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos or a video<small>Tap to choose or take one, or drop files here.<br>Up to ${MAX_FILES} files, including one video up to ${MAX_VIDEO_MB} MB.</small>${input}</label>`;
   return `<div class="media">${it.media.map((m, i) => `<div class="shot">${thumb(m)}${m.video ? '<span class="vid">Video</span>' : ''}<button class="del" data-act="delmedia" data-i="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join('')}
     ${it.media.length < MAX_FILES ? `<label class="drop tile" id="drop">${icon}Add more${input}</label>` : ''}</div>`;
 }
@@ -873,12 +872,12 @@ function paneFinishes() {
 function paneQuote() {
   const f = state.form;
   const inp = (k, label, type = 'text', cls = '', ac = '') => `<label class="inp ${cls}" data-inp="${k}">${label}<input type="${type}" data-form="${k}" value="${esc(f[k])}" autocomplete="${ac}" ${k === 'zip' ? 'inputmode="numeric" maxlength="10"' : ''}></label>`;
-  let h = `<p class="section-label">Your request</p>` + state.items.map((it, i) => `<div class="job"><header><span class="q">${it.qty}</span><b>${esc(itemName(it))}</b><button class="lnk" data-act="edit" data-i="${i}">Edit</button></header>
+  let h = `<p class="section-label">Your request</p>` + state.items.map((it, i) => { const photos = it.media.filter(m => !m.video).length; return `<div class="job"><header><span class="q">${it.qty}</span><b>${esc(itemName(it))}</b><button class="lnk" data-act="edit" data-i="${i}">Edit</button></header>
     <p>${matOf(it).id === 'unsure' ? 'Material to be identified' : matOf(it).name}${{ sling: ', sling', strap: ', strap' }[jobs(it).kind] || ''} · ${jobNames(it).join(' + ')}</p>
     <div class="fins">${finishes(it).map(x => `<span class="chip">${x.css ? `<span class="sw" style='background:${x.css}'></span>` : ''}${x.kind}: ${x.name}</span>`).join('')}
-    <span class="chip ${hasPhoto(it) ? '' : 'need'}">${hasPhoto(it) ? [`${it.media.filter(m => !m.video).length} photo${it.media.filter(m => !m.video).length > 1 ? 's' : ''}`, it.media.some(m => m.video) ? '1 video' : ''].filter(Boolean).join(', ') : 'Photo needed'}</span></div></div>`).join('');
-  const bare = state.items.findIndex(it => !hasPhoto(it));
-  if (bare >= 0) h += `<p class="note stop"><b>We need at least one photo of each piece to quote it.</b> <button class="lnk" data-act="photo" data-i="${bare}">Add a photo${state.items.length > 1 ? ` of the ${esc(itemName(state.items[bare]).toLowerCase())}` : ''}</button></p>`;
+    <span class="chip ${hasMedia(it) ? '' : 'need'}">${hasMedia(it) ? [photos && `${photos} photo${photos > 1 ? 's' : ''}`, it.media.length > photos && '1 video'].filter(Boolean).join(', ') : 'Photo or video needed'}</span></div></div>`; }).join('');
+  const bare = state.items.findIndex(it => !hasMedia(it));
+  if (bare >= 0) h += `<p class="note stop"><b>We need a photo or video of each piece to quote it.</b> <button class="lnk" data-act="photo" data-i="${bare}">Add one${state.items.length > 1 ? ` of the ${esc(itemName(state.items[bare]).toLowerCase())}` : ''}</button></p>`;
   h += `<button class="btn" style="width:100%;margin-top:8px" data-act="add">+ Add another piece</button>`;
   h += `<p class="section-label">Getting it to us</p><div class="opts two">${opt('trans', 'drop', state.transport === 'drop', "I'll drop it off", 'and pick it up')}${opt('trans', 'pick', state.transport === 'pick', 'Pickup and delivery', 'Fee based on mileage')}</div>`;
   if (state.transport === 'pick') h += `<div class="form-grid">${inp('street', 'Street address', 'text', 'wide', 'street-address')}${inp('city', 'City', 'text', '', 'address-level2')}${inp('zip', 'ZIP code', 'text', '', 'postal-code')}</div><p class="hint">We'll include the pickup and delivery fee in your quote.</p>`;
@@ -926,8 +925,8 @@ function goPhoto(i, msg) {
   if (msg) toast(msg);
 }
 function send() {
-  const bare = state.items.findIndex(it => !hasPhoto(it));
-  if (bare >= 0) { goPhoto(bare, state.items.length > 1 ? `Please add a photo of the ${itemName(state.items[bare]).toLowerCase()}` : 'Please add a photo first'); return; }
+  const bare = state.items.findIndex(it => !hasMedia(it));
+  if (bare >= 0) { goPhoto(bare, state.items.length > 1 ? `Please add a photo or video of the ${itemName(state.items[bare]).toLowerCase()}` : 'Please add a photo or video first'); return; }
   const f = state.form, bad = [];
   if (!state.transport) { toast('Choose drop-off or pickup and delivery'); document.querySelector('[data-act="trans"]').scrollIntoView({ block: 'center' }); return; }
   if (!f.name.trim()) bad.push('name');
