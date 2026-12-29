@@ -735,7 +735,7 @@ function jobs(it) {
 function jobNames(it) {
   const j = jobs(it), out = [];
   if (j.weld) out.push('Weld repair');
-  if (j.refinish) out.push('Blast and refinish frame');
+  if (j.refinish) out.push('Blast and refinish');
   if (j.seat) out.push(j.kind === 'top' ? 'New table top' : j.kind === 'wood' ? 'New Eco Wood boards' : j.kind === 'strap' ? 'New straps' : 'New slings');
   if (j.unsure) out.push('Please advise');
   return out;
@@ -769,6 +769,10 @@ function finishes(it) {
 }
 const frameCSS = c => c.texture ? `url("${BASE}thumbs/${encodeURIComponent(c.textureThumb)}") center / cover, #666` : c.shine
   ? `radial-gradient(circle at 34% 28%, rgba(255,255,255,.85) 0 7%, transparent 24%), ${c.hex}` : c.hex;
+
+// Finishes that must be picked before a request can be sent: ['frame' or 'seat', what to call it]
+const unpicked = it => finishes(it).filter(x => x.need).map(x => x.kind === 'Frame' ? ['frame', 'frame color'] : ['seat', { sling: 'fabric', strap: 'strap color', wood: 'Eco Wood color', top: 'top pattern' }[seatKind(it)]]);
+const reusesTop = it => { const j = jobs(it); return j.kind === 'top' && j.refinish && !j.seat; };
 
 // What still has to be filled in on a piece before moving past a step. Returns '' when it is fine.
 function missing(it, step) {
@@ -860,10 +864,12 @@ function paneServices() {
   const it = cur(), j = jobs(it), w = SEAT_WORDS[j.kind];
   let h = `<p class="section-label">What does it need? <small>Choose all that apply</small></p>`;
   if (w) h += svc(j.kind === 'top' ? 'topJob' : 'seatJob', j.seat, j.auto, w.job, j.kind === 'top' ? 'A new top in the pattern you choose.' : j.kind === 'wood' ? 'New Eco Wood boards in the color you choose.' : `New ${w.item} in the ${j.kind === 'sling' ? 'fabric' : 'color'} you choose.`);
-  h += svc('refinish', j.refinish, j.weld, 'Refinish', 'We sandblast the frame and paint it in a new color.');
+  h += svc('refinish', j.refinish, j.weld, 'Refinish', 'We sandblast it and paint it in a new color.');
   h += svc('weld', j.weld, false, 'Weld repair', 'For cracked, broken or loose frame joints.');
   h += svc('unsure', j.unsure, false, "I'm not sure, please advise", "We'll look at your photos and recommend what it needs.");
-  if (j.weld) h += `<p class="note"><b>Welding is our most complete repair.</b> The frame has to be blasted and refinished afterward${w && j.auto ? `, and the existing ${w.item} can't be saved, so new ones are included` : ''}.</p>`;
+  if (j.weld) h += `<p class="note"><b>Welding is our most complete repair.</b> The piece has to be blasted and refinished afterward${w && j.auto ? `, and the existing ${w.item} can't be saved, so new ones are included` : ''}.</p>`;
+  if (reusesTop(it)) h += `<p class="note">We'll reuse your current table top. If you'd like a new one, check <b>New table top</b> above.</p>`;
+  else if (j.weld) { /* the welding note above covers it */ }
   else if (j.auto && w) h += `<p class="note">The old ${w.item} ${j.kind === 'wood' ? 'come off' : 'are cut off'} before blasting, so new ones are included.</p>`;
   else if (j.seat) h += `<p class="note">Your frame isn't blasted or painted with this service, so it keeps its current color.</p>`;
   h += `<p class="section-label">Describe the damage <small>Optional</small></p><textarea class="txt" rows="3" data-f="notes" maxlength="1000" aria-label="Describe the damage" placeholder="${typeOf(it)?.table ? 'For example: top is bent, one leg cracked at the weld' : 'For example: back leg cracked at the weld, two slings torn'}">${esc(it.notes)}</textarea>`;
@@ -901,9 +907,11 @@ function paneQuote() {
   const f = state.form;
   const inp = (k, label, type = 'text', cls = '', ac = '') => `<label class="inp ${cls}" data-inp="${k}">${label}<input type="${type}" data-form="${k}" value="${esc(f[k])}" autocomplete="${ac}" ${k === 'zip' ? 'inputmode="numeric" maxlength="10"' : ''}></label>`;
   let h = `<p class="section-label">Your request</p>` + state.items.map((it, i) => { const photos = it.media.filter(m => !m.video).length; return `<div class="job"><header><span class="q">${it.qty}</span><b>${esc(itemName(it))}</b><button class="lnk" data-act="edit" data-i="${i}">Edit</button></header>
-    <p>${matOf(it).id === 'unsure' ? 'Material to be identified' : matOf(it).name}${{ sling: ', sling', strap: ', strap' }[jobs(it).kind] || ''} · ${jobNames(it).join(' + ')}</p>
+    <p>${matOf(it).id === 'unsure' ? 'Material to be identified' : matOf(it).name}${{ sling: ', sling', strap: ', strap' }[jobs(it).kind] || ''} · ${jobNames(it).join(' + ')}${reusesTop(it) ? ' + Reuse existing top' : ''}</p>
     <div class="fins">${finishes(it).map(x => `<span class="chip ${x.need ? 'need' : ''}">${x.css ? `<span class="sw" style='background:${x.css}'></span>` : ''}${x.kind}: ${x.name}</span>`).join('')}
     <span class="chip ${hasMedia(it) ? '' : 'need'}">${hasMedia(it) ? [photos && `${photos} photo${photos > 1 ? 's' : ''}`, it.media.length > photos && '1 video'].filter(Boolean).join(', ') : 'Photo or video needed'}</span></div></div>`; }).join('');
+  const open = state.items.findIndex(it => unpicked(it).length);
+  if (open >= 0) h += `<p class="note stop"><b>Please choose your ${unpicked(state.items[open]).map(u => u[1]).join(' and ')}${state.items.length > 1 ? ` for the ${esc(itemName(state.items[open]).toLowerCase())}` : ''} before sending.</b> <button class="lnk" data-act="finish" data-i="${open}">Choose now</button></p>`;
   const bare = state.items.findIndex(it => !hasMedia(it));
   if (bare >= 0) h += `<p class="note stop"><b>We need a photo or video of each piece to quote it.</b> <button class="lnk" data-act="photo" data-i="${bare}">Add one${state.items.length > 1 ? ` of the ${esc(itemName(state.items[bare]).toLowerCase())}` : ''}</button></p>`;
   h += `<button class="btn" style="width:100%;margin-top:8px" data-act="add">+ Add another piece</button>`;
@@ -952,7 +960,14 @@ function goPhoto(i, msg) {
   state.cur = i; state.step = 0; render(true); $('drop').scrollIntoView({ block: 'center' }); $('drop').classList.add('want'); $('file').focus({ preventScroll: true });
   if (msg) toast(msg);
 }
+// Opens a piece at the first finish it still needs
+function goFinish(i) {
+  const u = unpicked(state.items[i]); state.cur = i; state.step = 2; state.sub = u[0][0]; state.strapPart = 0; render(true);
+  toast(`Please choose ${/^E/.test(u[0][1]) ? 'an' : 'a'} ${u[0][1]}${state.items.length > 1 ? ` for the ${itemName(state.items[i]).toLowerCase()}` : ''}`);
+}
 function send() {
+  const open = state.items.findIndex(it => unpicked(it).length);
+  if (open >= 0) { goFinish(open); return; }
   const bare = state.items.findIndex(it => !hasMedia(it));
   if (bare >= 0) { goPhoto(bare, state.items.length > 1 ? `Please add a photo or video of the ${itemName(state.items[bare]).toLowerCase()}` : 'Please add a photo or video first'); return; }
   const f = state.form, bad = [];
@@ -973,7 +988,7 @@ function send() {
       ${row('Transport', state.transport === 'pick' ? `Pickup and delivery: ${esc(f.street)}, ${esc(f.city)} ${esc(f.zip)}` : 'Customer drop-off')}${f.notes.trim() ? row('Notes', esc(f.notes)) : ''}
       ${state.items.map((it, i) => { const j = jobs(it); return `<h4>${i + 1}. ${it.qty} × ${esc(itemName(it))}</h4>${row('Material', matOf(it).id === 'unsure' ? 'Customer not sure, check photos' : matOf(it).name)}
         ${j.kind === 'sling' || j.kind === 'strap' ? row('Seat', j.kind === 'sling' ? 'Sling' : 'Strap') : ''}${row('Work', jobNames(it).join(' + '))}${row('Blast and paint', j.refinish ? 'Yes' : j.any && !j.seat ? 'To be decided' : 'No, frame keeps its color')}
-        ${finishes(it).map(x => row(x.kind, x.name)).join('')}${it.notes.trim() ? row('Damage', esc(it.notes)) : ''}${it.media.length ? `<div class="ph">${it.media.map(thumb).join('')}</div>` : row('Photos', 'None')}`; }).join('')}</div>
+        ${reusesTop(it) ? row('Table top', 'Reuse existing top') : ''}${finishes(it).map(x => row(x.kind, x.name)).join('')}${it.notes.trim() ? row('Damage', esc(it.notes)) : ''}${it.media.length ? `<div class="ph">${it.media.map(thumb).join('')}</div>` : row('Photos', 'None')}`; }).join('')}</div>
     <div class="actions"><button class="btn" data-act="closesent">Back to the form</button><button class="btn" data-act="restart">Start over</button></div></div>`;
   $('sent').hidden = false; $('sent').scrollTop = 0;
   $('sent').querySelector('button').focus({ preventScroll: true });
@@ -989,6 +1004,7 @@ document.addEventListener('click', e => {
       const m = missing(it, 0); if (m && state.step !== 3) { toast(m); return; }
       state.items.push(newItem(it)); state.cur = state.items.length - 1; state.step = 0; render(true); toast('Copied your material and colors to the new piece'); return; }
     case 'rm': state.items[i].media.forEach(m => URL.revokeObjectURL(m.url)); state.items.splice(i, 1); if (state.cur >= i && state.cur > 0) state.cur--; render(); return;
+    case 'finish': goFinish(i); return;
     case 'photo': goPhoto(i); return;
     case 'edit': state.cur = i; state.step = 0; render(true); return;
     case 'qty': it.qty = Math.min(999, Math.max(1, it.qty + +v)); break;
