@@ -417,12 +417,12 @@ const MATERIALS = [
 ];
 // Kinds of furniture. models: the 3D examples, one per product line. Each time the page is opened or started over it moves
 // on to the next one (Kona, Island Breeze, Samoa, Cayman, Eclipse, then around again). [file, 180] = turned to face front.
-// eco: the model shown when the frame is Eco Wood (types without one show an Eco Wood table).
+// eco: this type's own Eco Wood model (without one, seating shows ECO_CHAIR and tables show ECO_TABLE).
 // strapFile: a real strap model, shown when the customer picks Strap. accents = how many accent straps it has, each with
 // its own color (parts STRAP_ACCENT_1, _2 ... in the file). Types without one show straps simulated on the sling model.
 // Tables: every model here must have a top file for each pattern in TOPS, named by the size: 42_MAYAN.glb goes with size 42.
 const TYPES = [
-  { id: 'dining',  name: 'Dining chair',            models: ['K-751.glb', 'I-751.glb', 'S-751.glb', 'C-951.glb', 'E-50.glb'], strapFile: 'C-51.glb', accents: 4, eco: 'Q-50TK.glb' },
+  { id: 'dining',  name: 'Dining chair',            models: ['K-751.glb', 'I-751.glb', 'S-751.glb', 'C-951.glb', 'E-50.glb'], strapFile: 'C-51.glb', accents: 4 },
   { id: 'swivel',  name: 'Swivel rocker',           models: [['K-761.glb', 180], 'I-761.glb', 'S-761.glb', 'C-961.glb', 'E-350.glb'] },
   { id: 'bar',     name: 'Bar or balcony chair',    models: ['K-775.glb', 'I-775.glb', 'S-7675.glb', 'C-975.glb', 'E-375.glb'] },
   { id: 'chaise',  name: 'Chaise lounge',           models: ['K-716-7.glb', 'I-714.glb', 'C-916.glb', 'E-150.glb'] },
@@ -439,7 +439,7 @@ const TOPS = [
   { id: 'MAYAN', name: 'Mayan' }, { id: 'PLAIN', name: 'Solid' }, { id: 'BOARDWALK', name: 'Boardwalk' }, { id: 'CANDYCANE', name: 'Candy Cane' },
   { id: 'CROSSFIRE', name: 'Crossfire' }, { id: 'HILO', name: 'Enterprise' }, { id: 'SUNFIRE', name: 'Sunfire' }, { id: 'ACRYLIC', name: 'Acrylic' },
 ];
-const ECO_MODEL = 'MT-36SQ.glb';
+const ECO_TABLE = 'MT-36SQ.glb', ECO_CHAIR = 'Q-50TK.glb';   // Eco Wood examples: seating always shows the chair, never a table
 
 // STRAP COLORS: the 41 standard strap colors from the catalog (11-3-26), pages 54-55. hex = the printed swatch.
 const STRAPS = [
@@ -1065,12 +1065,12 @@ function updateStage3D() {
   const it = cur(), j = jobs(it), t = typeOf(it) || TYPES[0], eco = it.mat === 'eco';
   const pickLine = list => line % list.length, n = pickLine(t.models), [file, yaw = 0] = [t.models[n]].flat();
   const showFrame = j.refinish || !j.any;
-  let cap = eco && !t.table && !t.eco ? 'Example only: colors shown on one of our Eco Wood tables' : 'Example only: your colors on a similar piece';
+  let cap = eco && !t.table && t.id !== 'dining' ? 'Example only: colors shown on an Eco Wood chair' : 'Example only: your colors on a similar piece';
   if (j.any && !j.refinish && j.seat) cap += '. Your frame keeps its own color';
   $('captionText').textContent = innerWidth < 900 ? 'Example only' : cap;
   $('caption').hidden = !stage || !it.type;
   const real = j.kind === 'strap' && t.strapFile, hexOf = id => STRAPS.find(s => s.id === id)?.hex, main = hexOf(it.strap) || '#cfc2a0';
-  stage?.show({ file: eco ? (t.eco || ECO_MODEL) : real || file, yaw: eco || real ? 0 : yaw,
+  stage?.show({ file: eco ? (t.eco || (t.table ? ECO_TABLE : ECO_CHAIR)) : real || file, yaw: eco || real ? 0 : yaw,
     size: eco ? '' : t.sizes?.[n] || '', top: j.kind === 'top' && j.seat ? it.top : null, topFinish: j.kind === 'top' && j.seat && !j.refinish ? COLORS[it.topColor] : null,
     frame: showFrame ? COLORS[it.frame] || COLORS[0] : KEEPS,
     seat: j.kind === 'strap' ? 'strap' : 'sling', fabric: FABRICS.some(f => f.id === it.fabric) ? it.fabric : DEFAULT_FABRIC,
