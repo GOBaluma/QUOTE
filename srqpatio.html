@@ -272,6 +272,7 @@
   .drop small { font-weight: 500; font-size: 12px; color: var(--muted); line-height: 1.45; }
   .drop svg { width: 26px; height: 26px; color: var(--accent); }
   .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop .limit { font-size: 13px; font-weight: 700; color: #9adcf3; }
   .drop.want { border-color: #ff8a80; background: rgba(255, 107, 94, .12); }
   .chip.need { border-color: rgba(255, 138, 128, .6); background: rgba(255, 107, 94, .16); }
   .drop.tile { aspect-ratio: 1; padding: 4px; font-size: 11.5px; gap: 3px; }
@@ -401,7 +402,7 @@
 // The 3D models, colors and fabrics sit in the same folder as this page: models and finish images beside it,
 // fabrics in tile/, and the small swatch pictures in thumbs/.
 const BASE = new URL('./', location.href).href;
-const ASSET_VERSION = '2026-12-29c';
+const ASSET_VERSION = '2026-12-31a';
 
 // What the frame can be made of. ok: false = we don't service it.
 const MATERIALS = [
@@ -416,11 +417,12 @@ const MATERIALS = [
 ];
 // Kinds of furniture. models: the 3D examples, one per product line. Each time the page is opened or started over it moves
 // on to the next one (Kona, Island Breeze, Samoa, Cayman, Eclipse, then around again). [file, 180] = turned to face front.
+// eco: the model shown when the frame is Eco Wood (types without one show an Eco Wood table).
 // strapFile: a real strap model, shown when the customer picks Strap. accents = how many accent straps it has, each with
 // its own color (parts STRAP_ACCENT_1, _2 ... in the file). Types without one show straps simulated on the sling model.
 // Tables: every model here must have a top file for each pattern in TOPS, named by the size: 42_MAYAN.glb goes with size 42.
 const TYPES = [
-  { id: 'dining',  name: 'Dining chair',            models: ['K-751.glb', 'I-751.glb', 'S-751.glb', 'C-951.glb', 'E-50.glb'], strapFile: 'C-51.glb', accents: 4 },
+  { id: 'dining',  name: 'Dining chair',            models: ['K-751.glb', 'I-751.glb', 'S-751.glb', 'C-951.glb', 'E-50.glb'], strapFile: 'C-51.glb', accents: 4, eco: 'Q-50TK.glb' },
   { id: 'swivel',  name: 'Swivel rocker',           models: [['K-761.glb', 180], 'I-761.glb', 'S-761.glb', 'C-961.glb', 'E-350.glb'] },
   { id: 'bar',     name: 'Bar or balcony chair',    models: ['K-775.glb', 'I-775.glb', 'S-7675.glb', 'C-975.glb', 'E-375.glb'] },
   { id: 'chaise',  name: 'Chaise lounge',           models: ['K-716-7.glb', 'I-714.glb', 'C-916.glb', 'E-150.glb'] },
@@ -484,7 +486,7 @@ const STRAPS = [
   { id: '252', label: '252 Dove', hex: '#c8c4bb' },
 ];
 
-const MAX_FILES = 10, MAX_VIDEO_MB = 100, PHOTO_MAX_PX = 1800;
+const MAX_FILES = 10, MAX_VIDEO_MB = 50, PHOTO_MAX_PX = 1800;
 
 /* ==================== Finishes (same lists as the furniture configurator) ==================== */
 const WOOD_TILE_M = 0.6096;      // one image covers 24" of the top
@@ -851,9 +853,10 @@ function paneFurniture() {
 function mediaHTML(it) {
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const input = '<input class="sr" type="file" id="file" accept="image/*,video/*" multiple>';
-  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos or a video<small>Tap to choose or take one, or drop files here.<br>Up to ${MAX_FILES} files, including one video up to ${MAX_VIDEO_MB} MB.</small>${input}</label>`;
+  const tooBig = it.tooBig ? `<p class="note stop" role="alert"><b>That video is ${it.tooBig} MB, and the limit is ${MAX_VIDEO_MB} MB.</b><br>Please record a shorter clip (15 to 20 seconds is plenty), or add photos instead.</p>` : '';
+  if (!it.media.length) return `<label class="drop" id="drop">${icon}Add photos or a video<small>Tap to choose or take one, or drop files here.</small><span class="limit">Video limit: ${MAX_VIDEO_MB} MB (about 15 to 20 seconds)</span>${input}</label>${tooBig}`;
   return `<div class="media">${it.media.map((m, i) => `<div class="shot">${thumb(m)}${m.video ? '<span class="vid">Video</span>' : ''}<button class="del" data-act="delmedia" data-i="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join('')}
-    ${it.media.length < MAX_FILES ? `<label class="drop tile" id="drop">${icon}Add more${input}</label>` : ''}</div>`;
+    ${it.media.length < MAX_FILES ? `<label class="drop tile" id="drop">${icon}Add more${input}</label>` : ''}</div>${it.media.some(m => m.video) ? '' : `<p class="hint">You can add one video, up to ${MAX_VIDEO_MB} MB (about 15 to 20 seconds).</p>`}${tooBig}`;
 }
 const thumb = m => m.video ? `<video src="${m.url}#t=0.1" muted playsinline preload="metadata"></video>` : m.ok ? `<img src="${m.url}" alt="${esc(m.name)}">` : `<div class="doc">${esc(m.name)}</div>`;
 
@@ -931,13 +934,13 @@ function renderPhotoCard() {
 
 /* ==================== Photos ==================== */
 async function addFiles(files) {
-  const it = cur();
+  const it = cur(); it.tooBig = 0;
   for (const file of files) {
     if (it.media.length >= MAX_FILES) { toast(`Up to ${MAX_FILES} files per piece`); break; }
     const video = file.type.startsWith('video/');
     if (!video && !file.type.startsWith('image/') && !/\.hei[cf]$/i.test(file.name)) { toast(`${file.name} isn't a photo or video`); continue; }
     if (video && it.media.some(m => m.video)) { toast('One video per piece, please'); continue; }
-    if (video && file.size > MAX_VIDEO_MB * 1048576) { toast(`That video is over ${MAX_VIDEO_MB} MB. Try a shorter clip`); continue; }
+    if (video && file.size > MAX_VIDEO_MB * 1048576) { it.tooBig = Math.ceil(file.size / 1048576); continue; }
     let blob = file, ok = true;
     if (!video) {
       // Shrink big phone photos before they are sent, so uploads work on a weak signal
@@ -1062,7 +1065,7 @@ function updateStage3D() {
   const it = cur(), j = jobs(it), t = typeOf(it) || TYPES[0], eco = it.mat === 'eco';
   const pickLine = list => line % list.length, n = pickLine(t.models), [file, yaw = 0] = [t.models[n]].flat();
   const showFrame = j.refinish || !j.any;
-  let cap = eco && !t.table ? 'Example only: colors shown on one of our Eco Wood tables' : 'Example only: your colors on a similar piece';
+  let cap = eco && !t.table && !t.eco ? 'Example only: colors shown on one of our Eco Wood tables' : 'Example only: your colors on a similar piece';
   if (j.any && !j.refinish && j.seat) cap += '. Your frame keeps its own color';
   $('captionText').textContent = innerWidth < 900 ? 'Example only' : cap;
   $('caption').hidden = !stage || !it.type;
@@ -1220,7 +1223,7 @@ function fabricUVsToMetres(mesh, scale = 1) {
       const s = m.size ? gl.scene.clone(true) : gl.scene; if (tp) fitTop(s, tp.scene.clone(true), m.top === 'ACRYLIC'); s.updateMatrixWorld(true); const fabs = [];
       s.traverse(o => { if (!o.isMesh) return; o.castShadow = true;
         const nm = (o.name + ' ' + (o.parent?.name || '')).toUpperCase();
-        if (o.material === acrylicMat) return; if (m.size && isTop(o)) o.material = topMat; else if (nm.includes('STRAP')) o.material = strapMats[+(nm.match(/ACCENT_(\d)/)?.[1] || 0)]; else if (isInsetMesh(o)) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); faceOut(o.geometry); fabs.push(o); } else o.material = frameMat; });
+        if (o.material === acrylicMat) return; if (m.size && isTop(o)) o.material = topMat; else if (nm.includes('STRAP')) o.material = strapMats[+(nm.match(/ACCENT_(\d)/)?.[1] || 0)]; else if (isInsetMesh(o) || nm.includes('ECOWOOD')) o.material = insetMat; else if (isFabricMesh(o)) { fabricUVsToMetres(o); faceOut(o.geometry); fabs.push(o); } else o.material = frameMat; });
       const inner = new THREE.Group(); inner.add(s); inner.rotation.y = THREE.MathUtils.degToRad(m.yaw); const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(holder, true), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
       inner.position.set(-c.x, -b.min.y, -c.z); return { holder, fabs, size }; });
